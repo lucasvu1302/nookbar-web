@@ -4,6 +4,10 @@ All notable changes to `nookbar-web`. Format: [Keep a Changelog 1.1.0](https://k
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-28
+
+The first release of the site: NookBar's home page, a features hub with 16 feature pages and the three policy pages, in Vietnamese and English, saying only what the app does.
+
 ### Added
 
 - Bilingual (`vi` / `en`) Astro 7.4 landing site for NookBar on macOS 26 and later: home page with the before/after
