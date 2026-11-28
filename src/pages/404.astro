@@ -1,0 +1,50 @@
+---
+import { NookBarBrandMark } from "@/components/NookBarBrandMark";
+import "@/styles/global.css";
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 — NookBar</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="flex min-h-screen items-center justify-center px-4">
+    <div class="swb-glass max-w-lg rounded-3xl p-10 text-center">
+      <div class="mx-auto flex justify-center">
+        <NookBarBrandMark size={48} className="rounded-xl shadow-md" />
+      </div>
+      <div class="mt-4 inline-flex rounded-full border border-[#0071E3]/25 bg-[#0071E3]/8 px-3 py-1 font-mono text-xs font-semibold text-(--swb-text-accent)">
+        404
+      </div>
+      <h1 class="mt-3 text-2xl font-bold tracking-tight text-[#1d1d1f] sm:text-3xl">
+        Không tìm thấy trang · <span lang="en">Page not found</span>
+      </h1>
+      <p class="mt-3 text-sm leading-relaxed text-[#515154]">
+        Đường dẫn bạn mở không thuộc trang tĩnh của NookBar.
+        <br />
+        <span lang="en">The requested URL does not match a published NookBar page.</span>
+      </p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a
+          href="/vi"
+          hreflang="vi"
+          class="swb-btn-primary inline-flex h-10 items-center justify-center rounded-full px-5 text-xs font-semibold"
+        >
+          Trang chủ Tiếng Việt (/vi)
+        </a>
+        <a
+          href="/en"
+          hreflang="en"
+          lang="en"
+          class="swb-btn-secondary inline-flex h-10 items-center justify-center rounded-full px-5 text-xs font-semibold"
+        >
+          English Home (/en)
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

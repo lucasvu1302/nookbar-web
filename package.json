@@ -1,0 +1,54 @@
+{
+  "name": "nookbar-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SEO-first bilingual Astro 7.4 + React 19.3 Islands + Remotion 4.0.547 landing page for NookBar on macOS 26+",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": ">=12.0.0",
+      "onFail": "error"
+    }
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "lint": "eslint src scripts",
+    "typecheck": "astro check && tsc --noEmit",
+    "test": "vitest run --coverage",
+    "check:claims": "node scripts/check-claims.ts dist",
+    "check:studio": "remotion bundle src/remotion/index.ts --out-dir .tmp/remotion-bundle --log=warn",
+    "remotion:studio": "remotion studio src/remotion/index.ts"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@remotion/player": "4.0.547",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "gsap": "3.15.1",
+    "lucide-react": "^0.511.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.547",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@remotion/cli": "4.0.547",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "3.2.7",
+    "eslint": "^9.39.5",
+    "eslint-plugin-astro": "^3.2.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,0 +1,24 @@
+services:
+  nookbar-web:
+    # A local build without APP_VERSION is tagged `local`; its health payload reports package.json's version (fx-6).
+    image: ${GHCR_REPO:-ghcr.io/lucasvu-labs/nookbar-web}:${APP_VERSION:-local}
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-}
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://nookbar.lucasvu.io.vn}
+    ports:
+      - "${PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

@@ -1,0 +1,172 @@
+---
+import { FeatureIcon } from "@/components/FeatureIcon";
+import { RemotionPreviewCard } from "@/components/RemotionPreviewCard";
+import {
+  getFeatureBySlug,
+  getProductConfig,
+  type FeatureSlug,
+  type Locale,
+} from "@/data";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  buildFeatureDetailJsonLd,
+  getAllStaticFeaturePaths,
+} from "@/lib/seo";
+
+export function getStaticPaths() {
+  return getAllStaticFeaturePaths();
+}
+
+const locale = Astro.params.locale as Locale;
+const slug = Astro.params.slug as FeatureSlug;
+const config = getProductConfig(locale);
+const feature = getFeatureBySlug(locale, slug)!;
+const jsonLd = buildFeatureDetailJsonLd(locale, slug);
+const related = config.features
+  .filter((f) => f.slug !== slug && f.category === feature.category)
+  .slice(0, 3);
+---
+
+<BaseLayout
+  locale={locale}
+  pathname={`/${locale}/features/${slug}`}
+  title={feature.seoTitle}
+  description={feature.seoDescription}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-4 pt-10 sm:px-6 sm:pt-14">
+    {/* A list of the trail; the separators are not read and the page itself is the current crumb (r2-c1-web-static-templates-a11y-14). */}
+    <nav aria-label={config.labels.breadcrumbAriaLabel} class="mb-6 text-xs text-(--swb-text-muted)">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li>
+          <a href={`/${locale}`} class="transition hover:text-[#1d1d1f]">
+            {config.labels.breadcrumbHome}
+          </a>
+        </li>
+        <li class="flex items-center gap-2">
+          <span aria-hidden="true">/</span>
+          <a href={`/${locale}/features`} class="transition hover:text-[#1d1d1f]">
+            {config.labels.breadcrumbFeatures}
+          </a>
+        </li>
+        <li class="flex items-center gap-2">
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" class="font-semibold text-[#1d1d1f]">{feature.title}</span>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="swb-hero-enter flex flex-wrap items-center gap-2.5">
+      <FeatureIcon name={feature.iconName} size="lg" />
+      <span class="inline-flex items-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/8 px-3 py-1 text-xs font-semibold text-(--swb-text-accent)">
+        {feature.badge}
+      </span>
+      {
+        feature.shortcut && (
+          <kbd class="shrink-0 whitespace-nowrap rounded-lg border border-black/10 bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#1d1d1f] shadow-2xs">
+            {feature.shortcut}
+          </kbd>
+        )
+      }
+      {
+        feature.commandLink && (
+          <code class="max-w-full truncate rounded-lg bg-[#1d1d1f] px-3 py-1 font-mono text-xs text-white">
+            {feature.commandLink}
+          </code>
+        )
+      }
+    </div>
+
+    <h1 class="swb-hero-enter swb-delay-1 mt-5 text-3xl font-bold tracking-[-0.03em] text-balance text-[#1d1d1f] sm:text-5xl">
+      {feature.title}
+    </h1>
+    <p class="swb-hero-enter swb-delay-2 mt-4 text-base leading-relaxed text-[#515154] sm:text-lg">
+      {feature.heroLead}
+    </p>
+
+    <div class="swb-hero-enter swb-delay-3 swb-notch-shell mt-8 overflow-hidden rounded-[28px] p-1.5 sm:p-2">
+      <div class="overflow-hidden rounded-[22px] border border-black/[0.06]">
+        <RemotionPreviewCard
+          client:load
+          sceneKind={feature.sceneKind}
+          locale={locale}
+          title={feature.title}
+          badge={feature.badge}
+          priority
+          interactive
+        />
+      </div>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      {
+        feature.metrics.map((metric) => (
+          <div class="swb-glass rounded-2xl p-4">
+            <div class="text-xs text-(--swb-text-muted)">{metric.label}</div>
+            <div class="mt-1 font-mono text-base font-bold text-[#1d1d1f] sm:text-lg">
+              {metric.value}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-10 grid gap-5 md:grid-cols-3">
+      {
+        feature.highlights.map((hl) => (
+          <div class="swb-bento-card rounded-2xl p-6">
+            <h2 class="text-base font-bold text-[#1d1d1f]">{hl.title}</h2>
+            <p class="mt-2 text-sm leading-relaxed text-[#515154]">
+              {hl.detail}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-8 rounded-2xl border border-[#0071E3]/25 bg-[#0071E3]/[0.06] p-5 text-sm leading-relaxed text-[#1d1d1f]">
+      <strong class="font-semibold text-(--swb-text-accent)">
+        {config.labels.safetyBadgeTitle}:
+      </strong>{" "}
+      {feature.safetyNote}
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="mt-16 border-t border-black/[0.08] pt-10">
+          <h2 class="text-xl font-bold text-[#1d1d1f]">
+            {config.labels.relatedFeaturesTitle}
+          </h2>
+          <div class="mt-5 grid gap-5 sm:grid-cols-3">
+            {related.map((rel) => (
+              <a
+                href={`/${locale}/features/${rel.slug}`}
+                class="swb-bento-card rounded-2xl p-5"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <FeatureIcon name={rel.iconName} size="sm" />
+                  <span class="font-mono text-[11px] text-(--swb-text-accent)">
+                    {rel.badge}
+                  </span>
+                </div>
+                <h3 class="mt-3 text-base font-bold text-[#1d1d1f]">{rel.title}</h3>
+                <p class="mt-2 text-xs leading-relaxed text-[#515154]">
+                  {rel.shortDescription}
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <div class="mt-12">
+      <a
+        href={`/${locale}/features`}
+        class="swb-btn-secondary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
+      >
+        ← {config.labels.backToFeaturesLabel}
+      </a>
+    </div>
+  </article>
+</BaseLayout>

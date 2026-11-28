@@ -1,0 +1,205 @@
+---
+import { FeatureIcon } from "@/components/FeatureIcon";
+import {
+  getPolicyBySlug,
+  getProductConfig,
+  type Locale,
+  type PolicySlug,
+} from "@/data";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  buildPolicyPageJsonLd,
+  getAllStaticPolicyPaths,
+} from "@/lib/seo";
+
+export function getStaticPaths() {
+  return getAllStaticPolicyPaths();
+}
+
+const locale = Astro.params.locale as Locale;
+const policySlug = Astro.params.policy as PolicySlug;
+const config = getProductConfig(locale);
+const policy = getPolicyBySlug(locale, policySlug)!;
+const jsonLd = buildPolicyPageJsonLd(locale, policySlug);
+---
+
+<BaseLayout
+  locale={locale}
+  pathname={`/${locale}/${policy.slug}`}
+  title={policy.seoTitle}
+  description={policy.seoDescription}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-4xl px-4 pt-10 sm:px-6 sm:pt-14">
+    <nav aria-label={config.labels.breadcrumbAriaLabel} class="mb-6 text-xs text-(--swb-text-muted)">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li>
+          <a href={`/${locale}`} class="transition hover:text-[#1d1d1f]">
+            {config.labels.breadcrumbHome}
+          </a>
+        </li>
+        <li class="flex items-center gap-2">
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" class="font-semibold text-[#1d1d1f]">{policy.title}</span>
+        </li>
+      </ol>
+    </nav>
+
+    {/* Cross-Navigation Switcher Across All 3 Policy Pages */}
+    <nav
+      aria-label={config.labels.policyCrossNavTitle}
+      class="no-scrollbar mb-8 flex items-center gap-2 overflow-x-auto pb-1"
+    >
+      {
+        config.policies.map((item) => {
+          const active = item.slug === policy.slug;
+          return (
+            <a
+              href={`/${locale}/${item.slug}`}
+              aria-current={active ? "page" : undefined}
+              class={`inline-flex h-9 shrink-0 items-center justify-center rounded-full border px-4 text-xs font-semibold whitespace-nowrap transition ${
+                active
+                  ? "border-transparent bg-[#1d1d1f] text-white shadow-2xs"
+                  : "border-black/10 bg-white/85 text-[#515154] hover:border-black/20 hover:bg-white hover:text-[#1d1d1f]"
+              }`}
+            >
+              {item.navLabel}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="swb-hero-enter flex flex-wrap items-center gap-2.5">
+      <FeatureIcon name={policy.iconName} size="lg" />
+      <span class="inline-flex items-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/8 px-3 py-1 text-xs font-semibold text-(--swb-text-accent)">
+        {policy.badge}
+      </span>
+      <span class="shrink-0 whitespace-nowrap rounded-full border border-black/10 bg-white px-3 py-1 font-mono text-[11px] font-medium text-[#515154] shadow-2xs">
+        {config.labels.policyEffectiveLabel}: {policy.effectiveDate}
+      </span>
+    </div>
+
+    <h1 class="swb-hero-enter swb-delay-1 mt-5 text-3xl font-bold tracking-[-0.03em] text-balance text-[#1d1d1f] sm:text-5xl">
+      {policy.title}
+    </h1>
+    <p class="swb-hero-enter swb-delay-2 mt-4 text-base leading-relaxed text-[#515154] sm:text-lg">
+      {policy.heroLead}
+    </p>
+
+    {/* Summary Metrics */}
+    <div class="swb-hero-enter swb-delay-3 mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      {
+        policy.summaryMetrics.map((metric) => (
+          <div class="swb-glass rounded-2xl p-4">
+            <div class="text-xs text-(--swb-text-muted)">{metric.label}</div>
+            <div class="mt-1 font-mono text-base font-bold text-[#1d1d1f] sm:text-lg">
+              {metric.value}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    {/* Section Jump Pills */}
+    <div class="no-scrollbar mt-6 flex items-center gap-2 overflow-x-auto py-1">
+      {
+        policy.sections.map((sec) => (
+          <a
+            href={`#${sec.id}`}
+            class="inline-flex h-8 shrink-0 items-center rounded-full border border-black/[0.08] bg-white/80 px-3.5 text-xs font-medium whitespace-nowrap text-[#515154] transition hover:border-[#0071E3]/35 hover:text-(--swb-text-accent)"
+          >
+            {sec.title}
+          </a>
+        ))
+      }
+    </div>
+
+    {/* Detailed Policy Clauses */}
+    <div class="mt-8 space-y-5">
+      {
+        policy.sections.map((sec) => (
+          <section
+            id={sec.id}
+            class="swb-bento-card swb-scroll-reveal scroll-mt-36 lg:scroll-mt-24 rounded-2xl p-6 sm:p-7"
+          >
+            <h2 class="text-lg font-bold tracking-tight text-balance text-[#1d1d1f] sm:text-xl">
+              {sec.title}
+            </h2>
+            <p class="mt-2.5 text-sm leading-relaxed text-[#515154] sm:text-[15px]">
+              {sec.summary}
+            </p>
+            <ul class="mt-4 space-y-2.5 border-t border-black/[0.06] pt-4 text-sm leading-relaxed text-[#1d1d1f]/90">
+              {sec.bullets.map((bullet) => (
+                <li class="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0071E3]"
+                  />
+                  <span class="min-w-0">{bullet}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+
+    {/* Highlight Callout */}
+    <div class="mt-8 rounded-2xl border border-[#0071E3]/25 bg-[#0071E3]/[0.06] p-5 sm:p-6">
+      <h2 class="text-sm font-bold text-(--swb-text-accent) sm:text-base">
+        {policy.calloutTitle}
+      </h2>
+      <p class="mt-1.5 text-sm leading-relaxed text-[#1d1d1f]">
+        {policy.calloutBody}
+      </p>
+    </div>
+
+    <section class="mt-10 border-t border-black/[0.08] pt-8">
+      <h2 class="text-lg font-bold text-[#1d1d1f] sm:text-xl">
+        {config.labels.policyContactTitle}
+      </h2>
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {
+          policy.contacts.map((contact) =>
+            contact.href ? (
+              <a
+                href={contact.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="swb-bento-card group min-w-0 rounded-2xl p-5 transition"
+              >
+                <div class="text-xs font-medium text-(--swb-text-muted)">{contact.label}</div>
+                <div class="mt-1.5 text-sm font-semibold break-words text-(--swb-text-accent) group-hover:underline">
+                  {contact.value}
+                  <span class="sr-only"> {config.labels.opensInNewTabLabel}</span>
+                </div>
+              </a>
+            ) : (
+              <div class="swb-bento-card min-w-0 rounded-2xl p-5">
+                <div class="text-xs font-medium text-(--swb-text-muted)">{contact.label}</div>
+                <p class="mt-1.5 text-sm leading-relaxed text-[#1d1d1f]">{contact.value}</p>
+              </div>
+            ),
+          )
+        }
+      </div>
+    </section>
+
+    {/* Bottom Action Buttons (Exact h-10 0px Height Delta) */}
+    <div class="mt-12 flex flex-wrap items-center gap-3">
+      <a
+        href={`/${locale}`}
+        class="swb-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold whitespace-nowrap"
+      >
+        ← {config.labels.breadcrumbHome}
+      </a>
+      <a
+        href={`/${locale}/features`}
+        class="swb-btn-primary inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold whitespace-nowrap"
+      >
+        {config.labels.primaryCta}
+      </a>
+    </div>
+  </article>
+</BaseLayout>
