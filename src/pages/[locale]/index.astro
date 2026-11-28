@@ -1,0 +1,649 @@
+---
+import { FeatureIcon } from "@/components/FeatureIcon";
+import { FeatureVisualPreview } from "@/components/FeatureVisualPreview";
+import { GsapScrollStoryStage } from "@/components/GsapScrollStoryStage";
+import { HeroNotchBeforeAfter } from "@/components/HeroNotchBeforeAfter";
+import { InteractiveHeroStage } from "@/components/InteractiveHeroStage";
+import { InteractivePlaygroundIsland } from "@/components/InteractivePlaygroundIsland";
+import { LOCALES, getProductConfig, type FeatureSlug, type Locale } from "@/data";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { buildHomeJsonLd } from "@/lib/seo";
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const config = getProductConfig(locale);
+const jsonLd = buildHomeJsonLd(locale);
+const isVi = locale === "vi";
+
+const FLAGSHIP_SLUGS = new Set<FeatureSlug>([
+  "zones-spanning",
+  "notch-displays",
+  "secondary-bar",
+  "quick-search",
+  "menu-bar-style",
+  "smart-rules",
+]);
+
+const flagshipFeatures = config.features.filter((f) => FLAGSHIP_SLUGS.has(f.slug));
+const utilityFeatures = config.features.filter((f) => !FLAGSHIP_SLUGS.has(f.slug));
+const commaIndex = config.labels.heroHeadline.indexOf(",");
+const heroHeadlineLead =
+  commaIndex >= 0
+    ? config.labels.heroHeadline.slice(0, commaIndex + 1)
+    : config.labels.heroHeadline;
+const heroHeadlineAccent =
+  commaIndex >= 0 ? config.labels.heroHeadline.slice(commaIndex + 1) : "";
+---
+
+<BaseLayout
+  locale={locale}
+  pathname={`/${locale}`}
+  title={config.seoTitle}
+  description={config.seoDescription}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-16">
+    {/* 1. Apple Clean Light Hero + 4 Tactile Metrics + Interactive 17-Demo MacBook Stage */}
+    <section class="relative text-center">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 -top-12 h-96 overflow-hidden"
+      >
+        <div
+          class="swb-grid-backdrop absolute inset-0 opacity-55 [mask-image:radial-gradient(ellipse_65%_70%_at_50%_25%,black,transparent)]"
+        >
+        </div>
+        <div
+          class="swb-aurora-orb absolute -top-10 left-[12%] h-64 w-72 rounded-full"
+        >
+        </div>
+        <div
+          class="swb-aurora-orb-alt absolute top-6 right-[12%] h-60 w-72 rounded-full"
+        >
+        </div>
+      </div>
+
+      <div class="relative">
+        <span class="swb-hero-enter inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-1.5 text-xs font-semibold text-[#1d1d1f] shadow-xs">
+          <span class="swb-radar-ping h-2 w-2 rounded-full bg-[#0071E3] text-(--swb-text-accent)"></span>
+          <span>{config.labels.heroEyebrow}</span>
+        </span>
+
+        <h1 class="swb-hero-enter swb-delay-1 mx-auto mt-6 max-w-4xl text-4xl font-bold tracking-[-0.038em] text-balance text-[#1d1d1f] sm:text-6xl sm:leading-[1.05]">
+          <span>{heroHeadlineLead}</span>
+          {heroHeadlineAccent && (
+            <span class="swb-text-gradient-cobalt">{heroHeadlineAccent}</span>
+          )}
+        </h1>
+
+        <p class="swb-hero-enter swb-delay-2 mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#515154] sm:text-lg">
+          {config.labels.heroSubheadline}
+        </p>
+
+        <div class="swb-hero-enter swb-delay-3 mt-8 flex flex-wrap items-center justify-center gap-3">
+          {/* NookBar is not released: the main call to action says so and links nowhere (R1.b). */}
+          <p
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-6 text-sm font-semibold text-[#1d1d1f]"
+            data-coming-soon
+          >
+            <span>{config.labels.comingSoonLabel}</span>
+            <span class="sr-only"> – {config.labels.comingSoonDetail}</span>
+          </p>
+          <a
+            href="#playground"
+            class="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-[#0071E3]/35 bg-[#0071E3]/[0.07] px-5 text-sm font-semibold text-(--swb-text-accent) transition hover:bg-[#0071E3] hover:text-white"
+          >
+            <span>{config.labels.secondaryCta}</span>
+          </a>
+          <a
+            href={`/${locale}/features`}
+            class="swb-btn-secondary inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold"
+          >
+            <span>{config.labels.primaryCta}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <p class="swb-hero-enter swb-delay-3 mt-4 text-xs text-(--swb-text-muted)">{config.labels.macRequirement}</p>
+
+        {/* Signature 3-Second "WAO" Interactive Before <-> After MacBook Pro Notch Bar */}
+        <div class="swb-hero-enter swb-delay-4 mt-9">
+          <HeroNotchBeforeAfter
+            client:load
+            locale={locale}
+            pauseLabel={config.labels.pauseMotionLabel}
+            playLabel={config.labels.playMotionLabel}
+          />
+        </div>
+
+        {/* Sleek Keynote Glass Telemetry Ribbon */}
+        <div class="swb-hero-enter swb-delay-5 swb-glass mx-auto mt-6 grid max-w-4xl grid-cols-2 divide-black/[0.07] overflow-hidden rounded-2xl sm:grid-cols-4 sm:divide-x">
+          {
+            config.labels.heroMetrics.map((metric) => (
+              <div class="px-4 py-3 text-center sm:text-left">
+                <div class="text-[11px] font-medium text-(--swb-text-muted)">
+                  {metric.label}
+                </div>
+                <div class="mt-0.5 font-mono text-sm font-bold text-[#1d1d1f] sm:text-base">
+                  {metric.value}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      {/* Interactive 17-Item Space-Black MacBook Pro Studio Reel */}
+      <div class="swb-scroll-reveal mt-16">
+        <div class="mb-5 text-center">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-[#0071E3]/25 bg-[#0071E3]/8 px-3 py-1 text-xs font-semibold text-(--swb-text-accent)">
+            {isVi
+              ? "Sân khấu 17 hoạt cảnh · 30 FPS · Chuyển đổi trực tiếp"
+              : "17-Scene Interactive Studio · 30 FPS"}
+          </span>
+        </div>
+        <InteractiveHeroStage
+          client:visible
+          locale={locale}
+          overviewCaption={config.labels.heroSubheadline}
+          openDetailLabel={config.labels.openDetailLabel}
+          features={config.features.map(({ slug, shortDescription }) => ({ slug, shortDescription }))}
+        />
+      </div>
+    </section>
+
+    {/* 1.5. 4-Beat Pinned 3D Hardware Scroll Storytelling Stage (GSAP ScrollTrigger) */}
+    <GsapScrollStoryStage client:load locale={locale} />
+
+    {/* 2. Live Interactive Menu Bar Studio (#playground) */}
+    <section id="playground" class="swb-scroll-reveal mt-28 scroll-mt-36 lg:scroll-mt-24">
+      <InteractivePlaygroundIsland client:visible locale={locale} />
+    </section>
+
+    {/* 3. Flagship Visual Bento Showcases (6 Deep-Dive 2-Column Cards) */}
+    <section class="swb-scroll-reveal mt-28">
+      <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-(--swb-text-accent)">
+            {isVi ? "Tính năng trọng tâm" : "Flagship Capabilities"}
+          </span>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-balance text-[#1d1d1f] sm:text-4xl">
+            {config.labels.featuresPageTitle}
+          </h2>
+          <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#515154]">
+            {config.labels.featuresPageSubtitle}
+          </p>
+        </div>
+        <a
+          href={`/${locale}/features`}
+          class="swb-btn-secondary shrink-0 rounded-full px-4 py-2 text-xs font-semibold"
+        >
+          {config.labels.primaryCta} →
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-5 md:grid-cols-12">
+        {
+          flagshipFeatures.map((feature, idx) => {
+            const isWideHeroTile = idx === 0 || idx === 3 || idx === 4;
+            const spanClass = isWideHeroTile ? "md:col-span-7" : "md:col-span-5";
+            return (
+              <a
+                href={`/${locale}/features/${feature.slug}`}
+                class={`swb-bento-card min-w-0 swb-spotlight-card group flex flex-col justify-between rounded-3xl p-6 ${spanClass}`}
+              >
+                <div class="relative z-10">
+                  <FeatureVisualPreview slug={feature.slug} locale={locale} />
+
+                  <div class="mt-5 flex items-start justify-between gap-3">
+                    <div class="flex min-w-0 items-center gap-3">
+                      <FeatureIcon name={feature.iconName} />
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-semibold text-(--swb-text-accent)">
+                          {feature.badge}
+                        </div>
+                        <h3 class="text-lg font-bold tracking-tight text-balance text-[#1d1d1f] sm:text-xl">
+                          {feature.title}
+                        </h3>
+                      </div>
+                    </div>
+
+                    {feature.shortcut && (
+                      <kbd class="shrink-0 whitespace-nowrap rounded-lg border border-black/10 bg-[#f5f5f7] px-2.5 py-1 font-mono text-[11px] font-medium text-[#1d1d1f]">
+                        {feature.shortcut}
+                      </kbd>
+                    )}
+                  </div>
+
+                  <p class="mt-3 text-sm leading-relaxed text-[#515154]">
+                    {feature.shortDescription}
+                  </p>
+
+                  {isWideHeroTile && (
+                    <div class="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-black/[0.06] bg-[#f5f5f7]/80 p-3">
+                      {feature.metrics.map((m) => (
+                        <div class="min-w-0">
+                          <div class="truncate text-[10.5px] text-(--swb-text-muted)">
+                            {m.label}
+                          </div>
+                          <div class="mt-0.5 truncate font-mono text-xs font-bold text-[#1d1d1f]">
+                            {m.value}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div class="relative z-10 mt-5 flex items-center justify-between border-t border-black/[0.07] pt-3.5 text-xs text-[#515154]">
+                  <span class="font-mono text-[11px] text-(--swb-text-muted)">
+                    {feature.commandLink ?? feature.metrics[0]?.value}
+                  </span>
+                  <span class="font-semibold text-(--swb-text-accent) transition group-hover:translate-x-0.5">
+                    {config.labels.openDetailLabel} →
+                  </span>
+                </div>
+              </a>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    {/* 4. How NookBar is built (#comparison) */}
+    <section id="comparison" class="swb-scroll-reveal mt-28 scroll-mt-36 lg:scroll-mt-24">
+      <div class="swb-glass rounded-3xl p-7 sm:p-11">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/8 px-3 py-1 text-xs font-semibold text-(--swb-text-accent)">
+            {config.labels.comparisonBadge}
+          </span>
+          <h2 class="mt-3 text-2xl font-bold tracking-tight text-[#1d1d1f] sm:text-4xl">
+            {config.labels.comparisonTitle}
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-[#515154] sm:text-base">
+            {config.labels.comparisonSubtitle}
+          </p>
+        </div>
+
+        {/* A real table (r2-c1-web-static-templates-a11y-4): a caption, column headers and a row header per criterion; below md
+            each cell shows its column's name. */}
+        <div class="mt-8 overflow-hidden rounded-2xl border border-black/[0.08] bg-white">
+          <table class="w-full border-collapse text-left text-sm">
+            <caption class="sr-only">{config.labels.comparisonTitle}</caption>
+            <thead class="hidden border-b border-black/[0.08] bg-[#f5f5f7] text-xs font-bold uppercase tracking-wider text-[#515154] md:table-header-group">
+              <tr>
+                <th scope="col" class="px-5 py-3.5 font-bold">{isVi ? "Tiêu chí" : "Criterion"}</th>
+                <th scope="col" class="px-5 py-3.5 font-bold text-(--swb-text-accent)">{config.labels.comparisonNookBarColumn}</th>
+                <th scope="col" class="px-5 py-3.5 font-bold">{config.labels.comparisonLegacyColumn}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/[0.07]">
+              {
+                config.comparisonRows.map((row) => (
+                  <tr class="swb-compare-row grid gap-3 p-5 md:table-row md:p-0">
+                    <th scope="row" class="font-bold text-[#1d1d1f] md:px-5 md:py-5 md:align-top">{row.criterion}</th>
+                    <td class="rounded-xl border border-[#0071E3]/20 bg-[#0071E3]/[0.05] px-3.5 py-2.5 text-xs leading-relaxed font-medium text-[#1d1d1f] md:m-0 md:rounded-none md:border-0 md:bg-transparent md:px-5 md:py-5 md:align-top">
+                      <span class="mb-1 block text-[11px] font-semibold text-(--swb-text-accent) md:hidden">
+                        {config.labels.comparisonNookBarColumn}
+                      </span>
+                      <span>{row.nookbarValue}</span>
+                    </td>
+                    <td class="px-1 py-1 text-xs leading-relaxed text-[#515154] md:px-5 md:py-5 md:align-top">
+                      <span class="mb-1 block text-[11px] font-semibold text-(--swb-text-muted) md:hidden">
+                        {config.labels.comparisonLegacyColumn}
+                      </span>
+                      <span>{row.legacyValue}</span>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    {/* 5. Built-in Menu Bar Tools & Safety Utilities (10 Compact 3-Column Cards) */}
+    <section class="swb-scroll-reveal mt-28">
+      <div class="text-center">
+        <span class="text-xs font-semibold uppercase tracking-widest text-(--swb-text-accent)">
+          {isVi ? "Trọn bộ tiện ích & nền tảng" : "Built-in Utilities & Foundations"}
+        </span>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight text-[#1d1d1f] sm:text-4xl">
+          {isVi
+            ? "Mọi chi tiết nhỏ đều được trau chuốt chuẩn macOS gốc"
+            : "Every detail engineered like part of macOS itself"}
+        </h2>
+        <p class="mx-auto mt-2.5 max-w-2xl text-sm text-[#515154]">
+          {isVi
+            ? "Từ khay kéo Retina 46 pt, phím tắt Carbon trong ngân sách 40 ms p95 đến dịch vụ XPC cô lập và ngân sách 0.3% CPU khi nghỉ."
+            : "From 46 pt Retina drag wells and Carbon hotkeys within a 40 ms p95 budget to isolated XPC scanning and a 0.3% idle CPU budget."}
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          utilityFeatures.map((feature) => (
+            <a
+              href={`/${locale}/features/${feature.slug}`}
+              class="swb-bento-card swb-spotlight-card group flex flex-col justify-between rounded-3xl p-5"
+            >
+              <div>
+                <FeatureVisualPreview slug={feature.slug} locale={locale} compact />
+                <div class="mt-4 flex items-center gap-2.5">
+                  <FeatureIcon name={feature.iconName} size="sm" />
+                  <h3 class="text-base font-bold text-[#1d1d1f]">{feature.title}</h3>
+                </div>
+                <p class="mt-2 text-xs leading-relaxed text-[#515154]">
+                  {feature.shortDescription}
+                </p>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between border-t border-black/[0.07] pt-3 text-[11px] text-[#515154]">
+                <span class="font-mono text-(--swb-text-muted)">{feature.metrics[0]?.value}</span>
+                <span class="font-semibold text-(--swb-text-accent) group-hover:underline">
+                  {config.labels.openDetailLabel} →
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    {/* 6. MacBook Notch vs 5K Studio Display Hardware Coordination */}
+    <section class="swb-scroll-reveal mt-28">
+      <div class="swb-glass rounded-3xl p-7 sm:p-11">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/8 px-3 py-1 text-xs font-semibold text-(--swb-text-accent)">
+            {isVi ? "Đa màn hình thông minh · 16 UUID" : "Adaptive Multi-Display · 16 UUIDs"}
+          </span>
+          <h2 class="mt-4 text-2xl font-bold tracking-tight text-[#1d1d1f] sm:text-4xl">
+            {isVi
+              ? "MacBook có tai thỏ hay màn hình rời rộng: một bố cục cho cả hai"
+              : "A notched MacBook Pro or a wide display: one layout for both"}
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-[#515154] sm:text-base">
+            {isVi
+              ? "Khi bật Giữ các mục bên phải tai thỏ (mặc định tắt), NookBar chừa trống 48 pt bên phải tai thỏ; khi bật Hiện mục Ẩn trên màn đủ chỗ, vùng Ẩn luôn hiện trên màn hình rộng khi mọi mục còn vừa."
+              : "With Keep items right of the notch on (off by default), NookBar keeps 48 pt clear right of the notch; with Show Hidden items on a display with room on, Hidden stays shown on a wide display while everything fits."}
+          </p>
+        </div>
+
+        <div class="mt-9 grid gap-6 md:grid-cols-2">
+          <div class="rounded-2xl border border-black/[0.08] bg-[#f5f5f7] p-6">
+            <div class="swb-macos-stage flex h-36 flex-col items-center justify-between rounded-xl px-4 py-3" aria-hidden="true">
+              <div class="flex w-full justify-between text-[10px] font-medium text-[#515154]">
+                <span class="font-semibold text-[#1d1d1f]">MacBook Pro · 1512 pt</span>
+                <span>{isVi ? "Màn hình có tai thỏ" : "Notched display"}</span>
+              </div>
+              <div class="swb-anim-float flex h-9 w-56 items-center justify-between rounded-b-2xl bg-[#09090B] px-3.5 text-white shadow-xl">
+                <span class="text-[10px] font-semibold text-[#7CC0FF]">{isVi ? "Tai thỏ" : "Notch"}</span>
+                <span class="h-3 w-3 rounded-full border border-zinc-700 bg-zinc-900"></span>
+                <span class="font-mono text-[10px] font-bold text-white">+48 pt</span>
+              </div>
+              <span class="font-mono text-[11px] font-medium text-[#1d1d1f]">
+                {isVi ? "Chừa 48 pt bên phải tai thỏ (tuỳ chọn)" : "48 pt clear right of the notch (optional)"}
+              </span>
+            </div>
+            <h3 class="mt-5 text-lg font-bold text-[#1d1d1f]">
+              {isVi ? "Đệm tai thỏ tuỳ chọn" : "Optional notch clearance"}
+            </h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
+              {isVi
+                ? "Khi bật Giữ các mục bên phải tai thỏ, NookBar dời biểu tượng chật chội sang vùng Ẩn trước khi chúng chen vào tai thỏ."
+                : "With Keep items right of the notch on, NookBar moves crowded icons into Hidden before they reach the notch."}
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-black/[0.08] bg-[#f5f5f7] p-6">
+            <div class="swb-macos-stage flex h-36 flex-col items-center justify-between rounded-xl px-4 py-3" aria-hidden="true">
+              <div class="flex w-full items-center justify-between text-[10px] font-medium text-[#515154]">
+                <span class="font-semibold text-[#1d1d1f]">{isVi ? "Màn hình rời rộng" : "Wide external display"}</span>
+                <span>{isVi ? "Còn đủ chỗ" : "Room to spare"}</span>
+              </div>
+              <div class="flex h-8 items-center gap-2 rounded-full bg-[#1d1d1f] px-4 text-[10px] font-semibold text-white shadow-lg">
+                <span class="swb-anim-pulse h-2 w-2 rounded-full bg-[#3898FF]"></span>
+                <span>{isVi ? "Vùng Hiện và Ẩn cùng hiện" : "Visible and Hidden shown"}</span>
+              </div>
+              <span class="font-mono text-[11px] font-medium text-[#1d1d1f]">
+                {isVi ? "Vạch ngăn theo kích thước màn hình này" : "Dividers sized to this display"}
+              </span>
+            </div>
+            <h3 class="mt-5 text-lg font-bold text-[#1d1d1f]">
+              {isVi ? "Vùng Ẩn hiện trên màn hình rộng" : "Hidden shown on wide displays"}
+            </h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
+              {isVi
+                ? "Khi bật Hiện mục Ẩn trên màn đủ chỗ, vùng Ẩn luôn hiện khi mọi mục còn vừa, và khép lại trên màn hình tích hợp."
+                : "With Show Hidden items on a display with room on, Hidden stays shown while everything fits, and folds back on your built-in display."}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 7. Safety & Native Architecture Pillars (#safety) */}
+    <section id="safety" class="swb-scroll-reveal mt-28 scroll-mt-36 lg:scroll-mt-24">
+      <div class="swb-glass rounded-3xl p-8 sm:p-11">
+        <span class="inline-flex items-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/8 px-3 py-1 text-xs font-semibold text-(--swb-text-accent)">
+          {config.labels.safetyBadgeTitle}
+        </span>
+        <h2 class="mt-3 text-2xl font-bold tracking-tight text-balance text-[#1d1d1f] sm:text-4xl">
+          {config.labels.safetySectionTitle}
+        </h2>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#515154] sm:text-base">
+          {config.labels.safetySectionSubtitle}
+        </p>
+
+        <div class="mt-8 grid gap-5 md:grid-cols-3">
+          {
+            config.labels.safetyPillars.map((pillar) => (
+              <div class="rounded-2xl border border-black/[0.08] bg-[#f5f5f7] p-6">
+                <h3 class="text-base font-bold text-[#1d1d1f]">{pillar.title}</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-[#515154]">
+                  {pillar.detail}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {/* 8. Automation Showcase with macOS Terminal Blocks (#automation) */}
+    <section id="automation" class="swb-scroll-reveal mt-28 scroll-mt-36 lg:scroll-mt-24">
+      <div class="text-xs font-semibold uppercase tracking-widest text-(--swb-text-accent)">
+        CommandRouter · AppleScript · Shortcuts
+      </div>
+      <h2 class="mt-2 text-3xl font-bold tracking-tight text-balance text-[#1d1d1f] sm:text-4xl">
+        {config.labels.automationSectionTitle}
+      </h2>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#515154] sm:text-base">
+        {config.labels.automationSectionSubtitle}
+      </p>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-3">
+        {
+          config.automationExamples.map((example) => (
+            <div class="swb-bento-card min-w-0 flex flex-col justify-between rounded-3xl p-6">
+              <div class="min-w-0">
+                <span class="inline-flex items-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/8 px-3 py-1 font-mono text-xs font-semibold whitespace-nowrap text-(--swb-text-accent)">
+                  {example.kind}
+                </span>
+                <div class="mt-4 w-full max-w-full overflow-hidden rounded-2xl border border-black/12 bg-[#111114] shadow-lg">
+                  <div class="flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-3.5 py-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="h-2 w-2 rounded-full bg-zinc-600"></span>
+                      <span class="h-2 w-2 rounded-full bg-zinc-600"></span>
+                      <span class="h-2 w-2 rounded-full bg-[#0071E3]"></span>
+                    </div>
+                    <span class="font-mono text-[10px] text-zinc-400">zsh</span>
+                  </div>
+                  <pre class="max-w-full overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-zinc-100"><code>{example.code}</code><span aria-hidden="true" class="swb-cursor-blink ml-1 text-[#3898FF]">▍</span></pre>
+                </div>
+              </div>
+              <p class="mt-4 text-sm leading-relaxed text-[#515154]">
+                {example.summary}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    {/* 9. Frequently Asked Questions (#faq — Zero-JS Accessible <details>) */}
+    <section id="faq" class="swb-scroll-reveal mt-28 scroll-mt-36 lg:scroll-mt-24">
+      <div class="mx-auto max-w-4xl">
+        <div class="text-center">
+          <span class="inline-flex items-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/8 px-3 py-1 text-xs font-semibold text-(--swb-text-accent)">
+            {config.labels.faqBadge}
+          </span>
+          <h2 class="mt-3 text-3xl font-bold tracking-tight text-balance text-[#1d1d1f] sm:text-4xl">
+            {config.labels.faqTitle}
+          </h2>
+          <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#515154] sm:text-base">
+            {config.labels.faqSubtitle}
+          </p>
+        </div>
+
+        <div class="mt-9 space-y-3.5">
+          {
+            config.faqItems.map((faq, idx) => (
+              <details
+                open={idx === 0}
+                class="group swb-bento-card rounded-2xl p-5 sm:p-6"
+              >
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-bold text-[#1d1d1f] marker:content-none">
+                  <span>{faq.question}</span>
+                  <span
+                    aria-hidden="true"
+                    class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7] font-mono text-sm font-bold text-(--swb-text-accent) transition-transform group-open:rotate-45 group-open:bg-[#0071E3] group-open:text-white"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p class="swb-faq-body mt-3.5 border-t border-black/[0.06] pt-3.5 text-sm leading-relaxed text-[#515154]">
+                  {faq.answer}
+                </p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {/* 10. LucasVu Labs Ecosystem Section (#ecosystem) */}
+    <section id="ecosystem" class="swb-scroll-reveal mt-28 scroll-mt-36 lg:scroll-mt-24">
+      <div class="text-xs font-semibold uppercase tracking-widest text-(--swb-text-accent)">
+        LucasVu Labs
+      </div>
+      <h2 class="mt-2 text-3xl font-bold tracking-tight text-balance text-[#1d1d1f] sm:text-4xl">
+        {config.labels.ecosystemSectionTitle}
+      </h2>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#515154] sm:text-base">
+        {config.labels.ecosystemSectionSubtitle}
+      </p>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-2">
+        {
+          config.ecosystem.map((project) => (
+            <article class="swb-bento-card min-w-0 swb-spotlight-card flex flex-col justify-between rounded-3xl p-6 sm:p-7">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="inline-flex shrink-0 items-center rounded-full border border-[#0071E3]/20 bg-[#0071E3]/8 px-3 py-1 font-mono text-xs font-semibold whitespace-nowrap text-(--swb-text-accent)">
+                    {project.badge}
+                  </span>
+                  <span class="text-xs text-(--swb-text-muted)">{project.category}</span>
+                </div>
+                <h3 class="mt-4 text-2xl font-bold tracking-tight text-[#1d1d1f]">
+                  {project.name}
+                </h3>
+                <p class="mt-1 text-sm font-semibold text-[#1d1d1f]">
+                  {project.tagline}
+                </p>
+                <p class="mt-3 text-sm leading-relaxed text-[#515154]">
+                  {project.description}
+                </p>
+                <ul class="mt-4 space-y-1.5 text-xs leading-relaxed text-[#515154]">
+                  {project.highlights.map((item) => (
+                    <li class="flex items-start gap-2">
+                      <span aria-hidden="true" class="mt-0.5 text-(--swb-text-accent)">●</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Only a released project with its own public page gets a link; its name and the new tab are spoken (r3-c2-c3-web-ecosystem-sibling-truth-3, -8). */}
+              <div class="mt-6 border-t border-black/[0.07] pt-3.5 text-xs">
+                {project.released && project.href ? (
+                  <a
+                    href={project.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 font-semibold text-(--swb-text-accent) hover:underline"
+                  >
+                    <span>{config.labels.ecosystemExploreLabel}</span>
+                    <span class="sr-only"> {project.name} {config.labels.opensInNewTabLabel}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#f5f5f7] px-3 py-1 font-semibold text-[#515154]">
+                    {config.labels.ecosystemInDevelopmentLabel}
+                  </span>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    {/* 11. Grand Finale Midnight XDR Horizon CTA */}
+    <section class="swb-scroll-reveal mt-28">
+      <div class="swb-midnight-theater rounded-[36px] px-6 pt-0 pb-12 text-center text-white sm:px-14 sm:pb-16">
+        {/* Curved MacBook Pro Notch Silhouette Crown */}
+        <div aria-hidden="true" class="mx-auto flex justify-center">
+          <div class="flex h-7 w-36 items-center justify-center gap-2 rounded-b-2xl border-x border-b border-white/15 bg-black shadow-[0_14px_38px_rgba(0,113,227,0.45)]">
+            <span class="h-2 w-2 rounded-full bg-[#1e3a8a]" />
+            <span class="swb-radar-ping h-1.5 w-1.5 rounded-full bg-[#3898FF] text-[#3898FF]" />
+          </div>
+        </div>
+
+        <span class="mt-7 inline-flex items-center rounded-full border border-[#7CC0FF]/30 bg-[#0071E3]/20 px-3.5 py-1 font-mono text-xs font-semibold text-[#9BD0FF]">
+          {config.labels.footerStackLine}
+        </span>
+
+        <h2 class="mx-auto mt-4 max-w-2xl text-3xl font-bold tracking-tight text-balance text-white sm:text-5xl">
+          {config.labels.ctaTitle}
+        </h2>
+        <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base">
+          {config.labels.ctaSubtitle}
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3.5">
+          <p class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.08] px-7 text-sm font-semibold text-white">
+            <span>{config.labels.ctaPrimaryButton}</span>
+            <span class="sr-only"> – {config.labels.comingSoonDetail}</span>
+          </p>
+          <a
+            href={`/${locale}/features`}
+            class="inline-flex h-12 items-center justify-center rounded-full border border-white/18 bg-white/[0.08] px-6 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15"
+          >
+            {config.labels.ctaSecondaryButton}
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  // The static feature cards' spotlight and tilt belong to this page, not to the hero island (r1-web-islands-10).
+  import { initSpotlightCards } from "@/lib/motion3d";
+
+  initSpotlightCards();
+</script>

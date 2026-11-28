@@ -1,0 +1,13 @@
+.git
+.github
+.astro
+node_modules
+dist
+coverage
+src/__tests__
+*.test.ts
+*.test.tsx
+*.md
+.DS_Store
+.env
+.env.*

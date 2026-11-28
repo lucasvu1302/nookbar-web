@@ -1,0 +1,106 @@
+---
+import { FeatureIcon } from "@/components/FeatureIcon";
+import { FeaturesBentoIsland, bentoIslandProps } from "@/components/FeaturesBentoIsland";
+import { InteractivePlaygroundIsland } from "@/components/InteractivePlaygroundIsland";
+import { RemotionPreviewCard } from "@/components/RemotionPreviewCard";
+import { LOCALES, getProductConfig, type Locale } from "@/data";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { buildFeaturesCatalogJsonLd } from "@/lib/seo";
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const config = getProductConfig(locale);
+const jsonLd = buildFeaturesCatalogJsonLd(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  pathname={`/${locale}/features`}
+  title={config.labels.featuresSeoTitle}
+  description={config.labels.featuresSeoDescription}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
+    {/* Centered Switchboard-identical Features Hub Hero */}
+    <section class="text-center">
+      <div class="swb-hero-enter mx-auto flex justify-center">
+        <FeatureIcon name="PanelTopOpen" size="lg" />
+      </div>
+      <h1 class="swb-hero-enter swb-delay-1 mt-5 text-4xl font-bold tracking-[-0.03em] text-balance text-[#1d1d1f] sm:text-5xl">
+        {config.labels.featuresPageTitle}
+      </h1>
+      <p class="swb-hero-enter swb-delay-2 mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#515154]">
+        {config.labels.featuresPageSubtitle}
+      </p>
+    </section>
+
+    {/* Searchable 16-Module Visual Bento Hub Directly Above the Fold */}
+    <section class="swb-hero-enter swb-delay-3 mt-10">
+      <FeaturesBentoIsland client:load locale={locale} {...bentoIslandProps(config)} />
+    </section>
+
+    {/* Live Widescreen 16:9 30fps Remotion Overview Stage */}
+    <section class="swb-scroll-reveal mx-auto mt-20 max-w-5xl">
+      <div class="swb-notch-shell overflow-hidden rounded-[28px] p-1.5 sm:p-2">
+        <div class="overflow-hidden rounded-[22px] border border-black/[0.06]">
+          <RemotionPreviewCard
+            client:visible
+            variant="hero"
+            sceneKind="notch-displays"
+            locale={locale}
+            title={config.labels.featuresPageTitle}
+            badge={config.labels.overviewReelBadge}
+            interactive
+          />
+        </div>
+      </div>
+    </section>
+
+    {/* Live Menu Bar Studio */}
+    <section id="playground" class="swb-scroll-reveal mt-20 scroll-mt-36 lg:scroll-mt-24">
+      <InteractivePlaygroundIsland client:visible locale={locale} />
+    </section>
+
+    {/* Crawlable Static Index of All 16 Feature Detail Pages */}
+    <section class="swb-scroll-reveal mt-20 border-t border-black/[0.08] pt-12">
+      <h2 class="text-lg font-bold text-[#1d1d1f]">
+        {config.labels.featuresDirectoryTitle}
+      </h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          config.features.map((feature) => (
+            <li>
+              <a
+                href={`/${locale}/features/${feature.slug}`}
+                class="block rounded-xl border border-black/[0.08] bg-white px-4 py-3 text-sm font-medium text-[#1d1d1f] transition hover:border-[#0071E3]/40 hover:text-(--swb-text-accent)"
+              >
+                {feature.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* Bottom CTA */}
+    <section class="swb-scroll-reveal mt-20 text-center">
+      <div class="swb-glass rounded-3xl px-6 py-12 sm:px-12">
+        <h2 class="text-2xl font-bold tracking-tight text-[#1d1d1f] sm:text-3xl">
+          {config.labels.ctaTitle}
+        </h2>
+        <p class="mx-auto mt-2.5 max-w-xl text-sm text-[#515154]">
+          {config.labels.ctaSubtitle}
+        </p>
+        <div class="mt-7">
+          <p class="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-6 py-3 text-sm font-semibold text-[#1d1d1f]">
+            <span>{config.labels.ctaPrimaryButton}</span>
+            <span class="sr-only"> – {config.labels.comingSoonDetail}</span>
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

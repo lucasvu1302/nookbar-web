@@ -1,0 +1,26 @@
+---
+import { DEFAULT_LOCALE } from "@/data";
+import { normalizeSiteUrl } from "@/lib/seo";
+
+const site = normalizeSiteUrl();
+const target = `/${DEFAULT_LOCALE}`;
+---
+
+<!doctype html>
+<html lang={DEFAULT_LOCALE}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NookBar — Native macOS 26+ Menu Bar Manager</title>
+    <link rel="canonical" href={`${site}${target}`} />
+    <link rel="alternate" hreflang="vi" href={`${site}/vi`} />
+    <link rel="alternate" hreflang="en" href={`${site}/en`} />
+    <link rel="alternate" hreflang="x-default" href={`${site}/vi`} />
+  </head>
+  <body style="background:#f5f5f7;color:#1d1d1f;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0">
+    <p>
+      Chuyển hướng tới <a href={target} style="color:#0071e3;font-weight:600">NookBar ({DEFAULT_LOCALE.toUpperCase()})</a>…
+    </p>
+  </body>
+</html>

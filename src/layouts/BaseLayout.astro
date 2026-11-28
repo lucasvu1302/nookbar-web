@@ -1,0 +1,310 @@
+---
+import { NookBarBrandMark } from "@/components/NookBarBrandMark";
+import "@/styles/global.css";
+import { getProductConfig, type Locale } from "@/data";
+import { buildPageMetadata } from "@/lib/seo";
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+  title: string;
+  description: string;
+  jsonLd: Record<string, unknown>;
+}
+
+const { locale, pathname, title, description, jsonLd } = Astro.props;
+const config = getProductConfig(locale);
+const meta = buildPageMetadata({ locale, pathname, title, description });
+const viHref = meta.alternates.vi.replace(/^https?:\/\/[^/]+/, "");
+const enHref = meta.alternates.en.replace(/^https?:\/\/[^/]+/, "");
+const switchLocale: Locale = locale === "vi" ? "en" : "vi";
+const switchHref = locale === "vi" ? enHref : viHref;
+const switchLanguageName = getProductConfig(switchLocale).languageName;
+// JSON-LD in a script tag: "<" escaped so no value can close the tag (prior-12).
+const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+
+const navLinks = [
+  { href: `/${locale}/features`, label: config.labels.navFeatures },
+  { href: `/${locale}#playground`, label: config.labels.navPlayground },
+  { href: `/${locale}#comparison`, label: config.labels.navComparison },
+  { href: `/${locale}#safety`, label: config.labels.navSafety },
+  { href: `/${locale}#faq`, label: config.labels.navFaq },
+  { href: `/${locale}#ecosystem`, label: config.labels.navEcosystem },
+];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/nookbar-icon.png" />
+
+    <link rel="canonical" href={meta.canonicalUrl} />
+    <link rel="alternate" hreflang="vi" href={meta.alternates.vi} />
+    <link rel="alternate" hreflang="en" href={meta.alternates.en} />
+    <link rel="alternate" hreflang="x-default" href={meta.alternates.xDefault} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NookBar" />
+    <meta property="og:locale" content={meta.localeTag} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={meta.canonicalUrl} />
+    <meta property="og:image" content={meta.ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={meta.ogImage} />
+
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={jsonLdText}
+    />
+  </head>
+  <body class="antialiased selection:bg-[#0071E3]/18 selection:text-(--swb-text-primary)">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-(--swb-text-primary) focus:shadow-lg"
+    >
+      {config.labels.skipToContentLabel}
+    </a>
+    <header class="sticky top-0 z-40 px-4 pt-3.5">
+      <nav
+        aria-label={config.labels.primaryNavAriaLabel}
+        class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-black/[0.08] bg-white/88 px-4 py-2.5 shadow-[0_12px_32px_rgba(15,23,42,0.06)] backdrop-blur-2xl"
+      >
+        <a
+          href={`/${locale}`}
+          class="group inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#1d1d1f]"
+        >
+          <NookBarBrandMark
+            size={30}
+            className="rounded-[8px] shadow-xs transition-transform group-hover:scale-105"
+          />
+          <span class="font-bold">NookBar</span>
+          <span class="hidden rounded-full border border-black/[0.08] bg-[#f5f5f7] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#515154] sm:inline-block">
+            {config.labels.platformBadge}
+          </span>
+        </a>
+
+        <div class="hidden items-center gap-5 text-[13px] font-medium text-[#515154] lg:flex">
+          {
+            navLinks.map((item) => (
+              <a href={item.href} class="transition hover:text-(--swb-text-accent)">
+                {item.label}
+              </a>
+            ))
+          }
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            href={switchHref}
+            hreflang={switchLocale}
+            lang={switchLocale}
+            class="inline-flex h-8 items-center justify-center rounded-full border border-black/10 bg-[#f5f5f7] px-3 text-xs font-semibold uppercase tracking-wider text-[#1d1d1f] transition hover:border-[#0071E3]/40 hover:text-(--swb-text-accent)"
+          >
+            {switchLocale}<span class="sr-only"> – {switchLanguageName}</span>
+          </a>
+          <span class="inline-flex h-8 items-center justify-center rounded-full border border-black/10 bg-white px-4 text-xs font-semibold whitespace-nowrap text-[#1d1d1f]">
+            {config.labels.comingSoonLabel}
+          </span>
+        </div>
+      </nav>
+
+      {/* Mobile Horizontal Quick-Jump Strip (< lg) */}
+      <nav
+        aria-label={config.labels.mobileNavAriaLabel}
+        class="no-scrollbar mx-auto mt-2 flex max-w-6xl items-center gap-1.5 overflow-x-auto rounded-full border border-black/[0.07] bg-white/84 px-2.5 py-1.5 text-xs font-medium text-[#515154] shadow-2xs backdrop-blur-xl lg:hidden"
+      >
+        {
+          navLinks.map((item) => (
+            <a
+              href={item.href}
+              class="shrink-0 rounded-full px-3 py-1 transition hover:bg-[#f5f5f7] hover:text-(--swb-text-accent)"
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    {/* Switchboard-aligned Clean White Footer */}
+    <footer class="mt-28 border-t border-black/[0.08] bg-white py-16">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
+          <div class="sm:col-span-2 lg:col-span-2">
+            <div class="flex items-center gap-2.5">
+              <NookBarBrandMark size={26} className="rounded-[7px] shadow-2xs" />
+              <span class="text-sm font-bold tracking-tight text-[#1d1d1f]">
+                NookBar
+              </span>
+            </div>
+            <p class="mt-3 max-w-sm text-xs leading-relaxed text-[#515154]">
+              {config.labels.footerTagline}
+            </p>
+            <div class="mt-4 flex items-center gap-2 text-xs font-semibold">
+              <a
+                href={viHref}
+                hreflang="vi"
+                lang="vi"
+                aria-current={locale === "vi" ? "true" : undefined}
+                class={`inline-flex h-7 items-center rounded-full border px-3 transition ${
+                  locale === "vi"
+                    ? "border-transparent bg-[#1d1d1f] text-white"
+                    : "border-black/10 bg-[#f5f5f7] text-[#515154] hover:text-[#1d1d1f]"
+                }`}
+              >
+                Tiếng Việt
+              </a>
+              <a
+                href={enHref}
+                hreflang="en"
+                lang="en"
+                aria-current={locale === "en" ? "true" : undefined}
+                class={`inline-flex h-7 items-center rounded-full border px-3 transition ${
+                  locale === "en"
+                    ? "border-transparent bg-[#1d1d1f] text-white"
+                    : "border-black/10 bg-[#f5f5f7] text-[#515154] hover:text-[#1d1d1f]"
+                }`}
+              >
+                English
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f]">
+              {config.labels.navFeatures}
+            </div>
+            <ul class="mt-3.5 space-y-2.5 text-xs text-[#515154]">
+              <li>
+                <a href={`/${locale}/features`} class="hover:text-(--swb-text-accent)">
+                  {config.labels.primaryCta}
+                </a>
+              </li>
+              {
+                config.labels.footerFeatureLinks.map((link) => (
+                  <li>
+                    <a href={`/${locale}/features/${link.slug}`} class="hover:text-(--swb-text-accent)">
+                      {link.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f]">
+              {config.labels.navEcosystem}
+            </div>
+            <ul class="mt-3.5 space-y-2.5 text-xs text-[#515154]">
+              {
+                config.ecosystem.map((proj) => (
+                  <li>
+                    {proj.released && proj.href ? (
+                      <a
+                        href={proj.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hover:text-(--swb-text-accent)"
+                      >
+                        {proj.name}
+                        <span class="sr-only"> {config.labels.opensInNewTabLabel}</span>
+                      </a>
+                    ) : (
+                      <span>
+                        {proj.name} · {config.labels.ecosystemInDevelopmentLabel}
+                      </span>
+                    )}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f]">
+              {config.labels.footerLegalTitle}
+            </div>
+            <ul class="mt-3.5 space-y-2.5 text-xs text-[#515154]">
+              {
+                config.policies.map((pol) => (
+                  <li>
+                    <a
+                      href={`/${locale}/${pol.slug}`}
+                      class="hover:text-(--swb-text-accent)"
+                    >
+                      {pol.navLabel}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f]">
+              LucasVu Labs
+            </div>
+            <ul class="mt-3.5 space-y-2.5 text-xs text-[#515154]">
+              <li>
+                <a
+                  href="https://github.com/Lucasvu-Labs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-(--swb-text-accent)"
+                >
+                  {config.labels.githubOrgLabel}
+                  <span class="sr-only"> {config.labels.opensInNewTabLabel}</span>
+                </a>
+              </li>
+              <li>
+                <a href={`/${locale}#comparison`} class="hover:text-(--swb-text-accent)">
+                  {config.labels.navComparison}
+                </a>
+              </li>
+              <li>
+                <a href={`/${locale}#safety`} class="hover:text-(--swb-text-accent)">
+                  {config.labels.navSafety}
+                </a>
+              </li>
+              <li>
+                <a href={`/${locale}#faq`} class="hover:text-(--swb-text-accent)">
+                  {config.labels.navFaq}
+                </a>
+              </li>
+              <li>
+                <a href="/sitemap.xml" class="hover:text-(--swb-text-accent)">
+                  {config.labels.sitemapLabel}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-12 flex flex-col justify-between gap-3 border-t border-black/[0.07] pt-6 text-xs text-(--swb-text-muted) sm:flex-row sm:items-center">
+          <span>{config.labels.footerCopyright}</span>
+          <span class="font-mono text-[11px] text-(--swb-text-muted)">
+            {config.labels.footerStackLine}
+          </span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
