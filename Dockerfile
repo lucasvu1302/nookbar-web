@@ -35,7 +35,7 @@ LABEL org.opencontainers.image.title="nookbar-web" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}" \
-      org.opencontainers.image.source="https://github.com/Lucasvu-Labs/nookbar-web"
+      org.opencontainers.image.source="https://github.com/lucasvu1302/nookbar-web"
 
 # nginx runs as the unprivileged nginx user (UID 101): the user directive, which only a root master uses, goes; the
 # pid file and temp folders move to /tmp; the site stays owned by root, read-only to nginx (r1-web-infra-tests-8).

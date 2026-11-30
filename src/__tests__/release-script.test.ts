@@ -38,13 +38,23 @@ describe("the GHCR release script (R13)", () => {
     expect(out).toMatch(/docker buildx build --platform linux\/arm64 .*PUBLIC_SITE_URL=https:\/\/s\.example.* --push \./);
   });
 
-  it("a prerelease gets neither MAJOR.MINOR nor :latest", () => {
+  it("a prerelease gets neither MAJOR.MINOR nor :latest, under the repository's own owner by default", () => {
     const { status, out } = release("0.3.0-rc.1", "--dry-run");
     expect(status).toBe(0);
+    // The image sits next to its repository, lucasvu1302/nookbar-web (SPEC-NOOKBAR-2026-11-30-003 R1.a).
     expect(tagsOf(out).filter((tag) => !tag.includes(":sha-"))).toEqual([
-      "ghcr.io/lucasvu-labs/nookbar-web:0.3.0-rc.1",
-      "ghcr.io/lucasvu-labs/nookbar-web:v0.3.0-rc.1",
+      "ghcr.io/lucasvu1302/nookbar-web:0.3.0-rc.1",
+      "ghcr.io/lucasvu1302/nookbar-web:v0.3.0-rc.1",
     ]);
+  });
+
+  it("R1.b (neg): no file names the image or its source under the Lucasvu-Labs organization", () => {
+    for (const file of ["scripts/release-ghcr.sh", "Makefile", "compose.yaml", "Dockerfile"]) {
+      expect(fs.readFileSync(path.join(root, file), "utf8"), file).not.toMatch(/lucasvu-labs\/nookbar-web/i);
+    }
+    expect(fs.readFileSync(path.join(root, "Dockerfile"), "utf8")).toContain(
+      'org.opencontainers.image.source="https://github.com/lucasvu1302/nookbar-web"',
+    );
   });
 
   it("(neg) refuses --latest on a prerelease, a version that is not SemVer, extra arguments and unknown options", () => {

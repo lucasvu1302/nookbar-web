@@ -19,6 +19,9 @@ All notable changes to `nookbar-web`. Format: [Keep a Changelog 1.1.0](https://k
 - The claim checks allow a download label and a negated "not notarized", still refuse "Developer ID" and any claim of
   notarization, refuse "coming soon" and "not yet released" in NookBar's copy, and let only the latest release link
   into NookBar's repository. (`SPEC-NOOKBAR-2026-11-30-001`)
+- The image is published as `ghcr.io/lucasvu1302/nookbar-web`, next to its repository `lucasvu1302/nookbar-web`, and
+  its source label points there; the release script, the Makefile and `compose.yaml` default to that name.
+  (`SPEC-NOOKBAR-2026-11-30-003`)
 
 ## [0.1.0] - 2026-11-28
 

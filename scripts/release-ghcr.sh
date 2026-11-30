@@ -15,7 +15,7 @@ Arguments:
 
 Options:
   --latest                  Also tag :latest (only for the newest release; never implied)
-  --repo <ghcr-repo>        Container repository (default: ghcr.io/lucasvu-labs/nookbar-web)
+  --repo <ghcr-repo>        Container repository (default: ghcr.io/lucasvu1302/nookbar-web)
   --platform <platforms>    Platforms for --push through docker buildx (default: linux/amd64,linux/arm64)
   --site-url <url>          Canonical PUBLIC_SITE_URL baked at build time (default: https://nookbar.lucasvu.io.vn)
   --push                    Build every platform with docker buildx and push to GHCR; without it, build this
@@ -26,7 +26,7 @@ EOF
 }
 
 RAW_VERSION=""
-REPO="${GHCR_REPO:-ghcr.io/lucasvu-labs/nookbar-web}"
+REPO="${GHCR_REPO:-ghcr.io/lucasvu1302/nookbar-web}"
 PLATFORMS="${PLATFORMS:-linux/amd64,linux/arm64}"
 SITE_URL="${PUBLIC_SITE_URL:-https://nookbar.lucasvu.io.vn}"
 PUSH=0
