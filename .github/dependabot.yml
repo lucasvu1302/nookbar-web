@@ -1,0 +1,68 @@
+# Dependabot opens grouped pull requests into develop, the default branch, once a week:
+# - npm: package.json and pnpm-lock.yaml. Remotion's packages share one version, so they move together; the other
+#   minor and patch updates come in one pull request per dependency type, and each major update in its own. A release
+#   is proposed once it is three days old; security updates are not delayed.
+# - docker: the Dockerfile's base images. node stays on the 24 line that CI runs (.github/workflows/ci.yml), so a new
+#   Node.js major is a change of its own.
+# - github-actions: the actions in .github/workflows.
+# pnpm itself (12.14.0 in ci.yml and the Dockerfile) is not a dependency Dependabot reads: move it by hand.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      remotion:
+        patterns:
+          - remotion
+          - "@remotion/*"
+      production:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      development:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependencies
+    ignore:
+      - dependency-name: node
+        update-types:
+          - version-update:semver-major
+    groups:
+      docker:
+        patterns:
+          - "*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      github-actions:
+        patterns:
+          - "*"

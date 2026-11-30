@@ -50,3 +50,10 @@ pnpm remotion:studio  # Remotion Studio
   NookBar's copy never says it is coming soon or not yet released, the release facts (`NOOKBAR_RELEASE` in
   `src/data/facts.ts`) link the repository's latest release, and the sibling apps' cards match their own facts.
 - `scripts/image-smoke.sh` is the image check CI runs after `make check`.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem,
+set up the site and send a change, and everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Dependabot proposes updates to the npm packages, the Docker base images and the workflows' actions every week
+([`.github/dependabot.yml`](.github/dependabot.yml)); what changed in each release is in the [changelog](CHANGELOG.md).
