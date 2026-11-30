@@ -89,7 +89,8 @@ const FORBIDDEN_PRODUCT_PATTERNS: readonly ProductRule[] = [
     negatable: false,
   },
   {
-    pattern: /(?:imports?|migrates?)\s+(?:profiles?|settings|layouts?)\s+from\s+(?:other|third[- ]party|external)\s+menu\s*bar\s+managers?|nhập\s+(?:trực\s+tiếp\s+)?(?:cấu\s+hình|hồ\s+sơ)\s+từ\s+(?:ứng\s+dụng|trình)\s+quản\s+lý\s+thanh\s+menu\s+khác/i,
+    pattern:
+      /(?:imports?|migrates?)\s+(?:profiles?|settings|layouts?)\s+from\s+(?:other|third[- ]party|external)\s+menu\s*bar\s+managers?|nhập\s+(?:trực\s+tiếp\s+)?(?:cấu\s+hình|hồ\s+sơ)\s+từ\s+(?:ứng\s+dụng|trình)\s+quản\s+lý\s+thanh\s+menu\s+khác/i,
     reason:
       "NookBar imports only its own JSON schemas and never claims third-party menu bar manager migration (ADR-FURL-2026-10-21-002)",
     negatable: false,
