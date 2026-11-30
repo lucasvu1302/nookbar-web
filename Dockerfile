@@ -25,7 +25,7 @@ COPY . .
 # The image is built only from pages that pass the claim and CSP check, as make check runs it (fx-4).
 RUN pnpm build && pnpm check:claims
 
-FROM nginx:1.27-alpine-slim AS runner
+FROM nginx:1.31-alpine-slim AS runner
 ARG APP_VERSION=
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
