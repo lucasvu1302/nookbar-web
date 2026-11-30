@@ -1,6 +1,6 @@
 # The version comes from package.json, so the image, the tags and the site never disagree (R13).
 VERSION ?= $(shell node -p "require('./package.json').version")
-GHCR_REPO ?= ghcr.io/lucasvu-labs/nookbar-web
+GHCR_REPO ?= ghcr.io/lucasvu1302/nookbar-web
 SITE_URL ?= https://nookbar.lucasvu.io.vn
 
 .PHONY: dev build lint typecheck test claims studio-bundle check image-smoke studio docker-plan docker-build ghcr-push

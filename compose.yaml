@@ -1,7 +1,7 @@
 services:
   nookbar-web:
     # A local build without APP_VERSION is tagged `local`; its health payload reports package.json's version (fx-6).
-    image: ${GHCR_REPO:-ghcr.io/lucasvu-labs/nookbar-web}:${APP_VERSION:-local}
+    image: ${GHCR_REPO:-ghcr.io/lucasvu1302/nookbar-web}:${APP_VERSION:-local}
     build:
       context: .
       args:
