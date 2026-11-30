@@ -29,6 +29,13 @@ vi.mock("@remotion/player", () => ({ Player: () => null }));
 
 afterEach(cleanup);
 
+/**
+ * The two tests that render every scene and hero frame take about 0.5 s and 0.9 s on the owner's Mac; on a busy GitHub
+ * runner the second one ran past vitest's default timeout of 5 s (CI run 46354147110), so both carry a timeout of their
+ * own (SPEC-NOOKBAR-2026-11-30-002).
+ */
+const FRAME_LOOP_TIMEOUT_MS = 30_000;
+
 /** One English phrase each scene's own stage shows, so a shared placeholder stage would fail. */
 const STAGE_MARKERS_EN: Readonly<Record<FeatureSlug, string>> = {
   "zones-spanning": "Menu bar zones",
@@ -100,7 +107,7 @@ describe("the 16 Remotion scenes", () => {
       expect(container.textContent ?? "", `hero @${frame}`).not.toMatch(VIETNAMESE_LETTERS);
       cleanup();
     }
-  });
+  }, FRAME_LOOP_TIMEOUT_MS);
 
   it("fx-22, fx-33 (neg): every frame of every scene and of the hero passes the claim rules, live readouts aside", () => {
     const problems: string[] = [];
@@ -126,7 +133,7 @@ describe("the 16 Remotion scenes", () => {
       }
     }
     expect([...new Set(problems)]).toEqual([]);
-  });
+  }, FRAME_LOOP_TIMEOUT_MS);
 
   it("R5: a Vietnamese page shows the app's Vietnamese names", () => {
     expect(stageOf("retina-zone-wells", 15, "vi").textContent).toContain("Thanh trực tiếp");
