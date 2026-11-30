@@ -3,14 +3,14 @@
 # The runner stage holds only nginx and the pre-rendered dist/: no Node.js, no src/, no node_modules. The build stages
 # run on the build machine's own platform, once, whatever platforms the image is for (r1-web-infra-tests-10).
 
-FROM --platform=$BUILDPLATFORM node:24-alpine AS deps
+FROM --platform=$BUILDPLATFORM node:26-alpine AS deps
 WORKDIR /app
 ENV CI=true
-RUN npm install -g pnpm@12.14.0
+RUN npm install -g pnpm@12.23.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:26-alpine AS builder
 WORKDIR /app
 ARG PUBLIC_SITE_URL=https://nookbar.lucasvu.io.vn
 # No version of its own: the release script passes package.json's, and a build without it reports that same version
@@ -19,7 +19,7 @@ ARG APP_VERSION=
 ENV PUBLIC_SITE_URL=${PUBLIC_SITE_URL}
 ENV APP_VERSION=${APP_VERSION}
 ENV ASTRO_TELEMETRY_DISABLED=1
-RUN npm install -g pnpm@12.14.0
+RUN npm install -g pnpm@12.23.0
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # The image is built only from pages that pass the claim and CSP check, as make check runs it (fx-4).

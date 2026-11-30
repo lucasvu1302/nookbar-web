@@ -16,7 +16,7 @@ in [its own repository](https://github.com/lucasvu1302/nookbar).
 
 1. For anything bigger than a small fix, open an issue first so we can agree on the approach.
 2. Fork the repository and branch from `develop`. `main` holds only releases.
-3. Install Node.js 24 and pnpm 12 (`npm install -g pnpm@12.14.0`, the version CI uses), then run
+3. Install Node.js 26 and pnpm 12 (`npm install -g pnpm@12.23.0`, the version CI uses), then run
    `pnpm install --frozen-lockfile` and `pnpm dev` for the site on http://localhost:4321.
 4. Run `make check`: lint, type checks, tests with coverage, the build, the claim and CSP check on the built pages and
    the Remotion Studio bundle. If you changed the `Dockerfile`, `nginx/` or `compose.yaml`, also run `make image-smoke`

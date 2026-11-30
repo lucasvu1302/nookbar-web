@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, RotateCcw, Search, Sparkles } from "lucide-react";
+import { RotateCcw, Search, Sparkles, TriangleAlert } from "lucide-react";
 import { NookBarStatusGlyph, type NookBarGlyphStyle } from "./NookBarBrandMark";
 import type { Locale } from "../data/schema";
 import { normalizeSearchText } from "../lib/search";
@@ -929,7 +929,7 @@ export const InteractivePlaygroundIsland: React.FC<
                 role="alert"
                 className="flex items-center gap-2 rounded-xl border border-amber-500/45 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-950"
               >
-                <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-700" />
+                <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-700" />
                 <span>
                   {isVi
                     ? `Cảnh báo tương phản WCAG (${contrast.ratio}:1 < 3:1): biểu tượng trắng khó đọc trên lớp phủ này và nền sáng.`

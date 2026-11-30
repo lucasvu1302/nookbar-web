@@ -23,8 +23,8 @@ Every product claim and figure on the site comes from a truth list with its sour
   when the scene plays, so a visitor who asked for reduced motion downloads it only on Play. Looks: macOS Look, Split
   Bar and Frosted Pills, with Black Out Notch as a toggle.
 - **Tailwind CSS 4.3** with the Apple Clean Light tokens; text colours have their own tokens so they meet WCAG AA.
-- **Vitest 4.1.12** with V8 coverage gates (98 % lines, statements and functions, 90 % branches).
-- **nginx 1.27 (alpine-slim)** in an unprivileged container on port 8080, with relative redirects, security headers on
+- **Vitest 5.1.2** with V8 coverage gates (98 % lines, statements and functions, 90 % branches).
+- **nginx 1.31 (alpine-slim)** in an unprivileged container on port 8080, with relative redirects, security headers on
   every response and no access log.
 
 ## Commands

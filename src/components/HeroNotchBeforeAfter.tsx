@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { AlertTriangle, Check, Pause, Play, Sparkles, Wifi } from "lucide-react";
+import { Check, Pause, Play, Sparkles, TriangleAlert, Wifi } from "lucide-react";
 import { NookBarStatusGlyph } from "./NookBarBrandMark";
 import type { Locale } from "../data/schema";
 import { computeCardTilt, isReducedMotionPreferred } from "../lib/motion3d";
@@ -304,7 +304,7 @@ export const HeroNotchBeforeAfter: React.FC<HeroNotchBeforeAfterProps> = ({
                     <Check size={12} strokeWidth={2.8} />
                   </span>
                 ) : (
-                  <AlertTriangle
+                  <TriangleAlert
                     aria-hidden="true"
                     size={14}
                     className="shrink-0 text-amber-400"

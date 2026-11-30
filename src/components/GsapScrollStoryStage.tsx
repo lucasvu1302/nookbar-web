@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  AlertTriangle,
   Check,
   Layers,
   Search,
   ShieldCheck,
   Sparkles,
+  TriangleAlert,
   Wifi,
 } from "lucide-react";
 import type { Locale } from "../data/schema";
@@ -520,7 +520,7 @@ export const GsapScrollStoryStage: React.FC<GsapScrollStoryStageProps> = ({
                   {beat.activeBeat === 0 && (
                     <div className="flex w-full flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-amber-400/40 bg-amber-950/60 px-4 py-3 text-xs text-amber-100 shadow-2xl">
                       <div className="flex items-center gap-2.5">
-                        <AlertTriangle
+                        <TriangleAlert
                           size={16}
                           className="shrink-0 text-amber-400"
                         />
