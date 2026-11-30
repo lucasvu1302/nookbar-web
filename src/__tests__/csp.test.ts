@@ -48,4 +48,17 @@ describe("the Content-Security-Policy check on built pages (R3)", () => {
   it("(neg) reports a policy with no script-src at all", () => {
     expect(cspProblems(page(`object-src 'none'`, ""))).toContain("no script-src directive");
   });
+
+  it("R1.a (neg): catches inline scripts with malformed closing tags lacking a script-src hash", () => {
+    for (const endTag of ["</script >", '</script foo="bar">', "</script\t\n bar>"]) {
+      const html = page(`object-src 'none'; script-src 'self'`, `<script>${SCRIPT}${endTag}`);
+      expect(cspProblems(html), endTag).toEqual([`inline script without its hash ${hashOf(SCRIPT)}`]);
+    }
+  });
+
+  it("R1.b: does not truncate at </scripture> inside an inline script body", () => {
+    const body = 'const tag = "</scripture>";';
+    const html = page(`object-src 'none'; script-src 'self' ${hashOf(body)}`, `<script>${body}</script>`);
+    expect(cspProblems(html)).toEqual([]);
+  });
 });

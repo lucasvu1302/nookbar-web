@@ -14,7 +14,7 @@ export function cspProblems(html: string): string[] {
   if (!scriptSrc) problems.push("no script-src directive");
   if (/'unsafe-inline'/.test(scriptSrc)) problems.push("script-src allows 'unsafe-inline'");
   if (!/object-src\s+'none'/.test(policy)) problems.push("object-src is not 'none'");
-  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
     const attributes = match[1] ?? "";
     const body = match[2] ?? "";
     if (/\bsrc\s*=/.test(attributes) || body.trim() === "") continue;
