@@ -4,6 +4,11 @@ All notable changes to `nookbar-web`. Format: [Keep a Changelog 1.1.0](https://k
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+A download section for NookBar's GitHub releases on the home page, in Vietnamese and English, and the site's image
+next to its own repository.
+
 ### Added
 
 - A download section on the home page, in Vietnamese and English: a link to NookBar's latest GitHub release
