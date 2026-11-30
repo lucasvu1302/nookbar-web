@@ -36,7 +36,7 @@ make check            # lint (.astro and React hooks included), astro check + ts
 make image-smoke      # build and run the image, then check redirects, headers and health (needs Docker)
 pnpm remotion:studio  # Remotion Studio
 ./scripts/release-ghcr.sh --dry-run            # tags and docker command for package.json's version
-./scripts/release-ghcr.sh 0.1.0 --push --latest # build every platform with buildx, push, move :latest
+./scripts/release-ghcr.sh 0.2.0 --push --latest # build every platform with buildx, push, move :latest
 ```
 
 ## Checks
