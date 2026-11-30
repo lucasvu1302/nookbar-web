@@ -1,5 +1,6 @@
-import { claimNumbers, FORBIDDEN_HREF } from "../lib/claims";
+import { claimIndex, claimNumbers, NOOKBAR_REPO_HREF } from "../lib/claims";
 import { validateSpecCoverage } from "./coverage";
+import { RELEASE_CHIPS, type ReleaseFacts } from "./facts";
 import {
   BRAND_ACCENT_HEX,
   FEATURE_SLUGS,
@@ -19,11 +20,14 @@ export const SIBLING_FACTS: Readonly<Record<string, { readonly minimumMacOS: num
   purgr: { minimumMacOS: 14, publicPage: false },
 };
 
-/** A phrase NookBar's own copy must not carry (R1 of SPEC-WEB-2026-11-28-001). */
+/** A phrase NookBar's own copy must not carry (R1 of SPEC-WEB-2026-11-28-001, R3 and R4 of SPEC-NOOKBAR-2026-11-30-001). */
 interface ProductRule {
   readonly pattern: RegExp;
   readonly reason: string;
-  /** A negation in the three words before the match makes it true ("never needs Input Monitoring"). */
+  /**
+   * A negation in the three words before the match, in the same clause, makes it true ("never needs Input
+   * Monitoring", "not notarized"); a claim in the next clause stands ("not notarized today, notarized next month").
+   */
   readonly negatable: boolean;
 }
 
@@ -31,17 +35,22 @@ const FORBIDDEN_PRODUCT_PATTERNS: readonly ProductRule[] = [
   {
     pattern:
       /(?:tải|phát hành|mua|có)\s+(?:trực\s+tiếp\s+)?trên\s+mac\s+app\s+store|(?:available|downloadable|distributed|sold)\s+on\s+(?:the\s+)?mac\s+app\s+store/i,
-    reason: "NookBar is not released; it will ship outside the Mac App Store",
+    reason: "NookBar ships outside the Mac App Store, on GitHub Releases",
     negatable: true,
   },
   {
-    pattern: /developer\s*id|notari[sz]|công\s+chứng/i,
-    reason: "NookBar has no Developer ID or notarized build yet (planned for the public release)",
+    pattern: /developer\s*id/i,
+    reason: "NookBar has no Developer ID: its builds are signed ad hoc (ADR-FURL-2026-11-30-001)",
     negatable: false,
   },
   {
-    pattern: /\b(?:free\s+)?download\b|tải\s+về|tải\s+xuống/i,
-    reason: "There is nothing to download before the public release",
+    pattern: /notari[sz]|công\s+chứng/i,
+    reason: "NookBar's builds are not notarized (ADR-FURL-2026-11-30-001): only a negated mention is true",
+    negatable: true,
+  },
+  {
+    pattern: /coming\s+soon|\bnot\s+(?:yet\s+)?released\b|sắp\s+ra\s+mắt|chưa\s+(?:được\s+)?phát\s+hành/i,
+    reason: "NookBar's builds are on GitHub Releases (R3 of SPEC-NOOKBAR-2026-11-30-001)",
     negatable: false,
   },
   {
@@ -110,17 +119,9 @@ const FORBIDDEN_PRODUCT_PATTERNS: readonly ProductRule[] = [
   },
 ];
 
-const NEGATION = /\b(?:not|never|no|without|isn't|doesn't|won't|zero)\b|không|chưa|chẳng/i;
-
-/** Whether `rule` finds a claim in `text`: a match, with no negation in the three words before it when it may be negated. */
+/** Whether `rule` finds a claim in `text`: a match, not negated in its own clause when it may be negated. */
 export function breaksRule(rule: ProductRule, text: string): boolean {
-  const flags = rule.pattern.flags.includes("g") ? rule.pattern.flags : `${rule.pattern.flags}g`;
-  for (const match of text.matchAll(new RegExp(rule.pattern.source, flags))) {
-    if (!rule.negatable) return true;
-    const before = text.slice(0, match.index).trim().split(/\s+/).slice(-3).join(" ");
-    if (!NEGATION.test(before)) return true;
-  }
-  return false;
+  return claimIndex(rule.pattern, rule.negatable, text) !== undefined;
 }
 
 /** Every string in `value`, with its path: the fields a page can show, examples and shortcuts included. */
@@ -351,9 +352,9 @@ export function validateBilingualConfigs(
       throw new Error(`Policy contacts differ between vi and en for policy "${expectedPolicy}"`);
     }
     for (const contact of [...viPol.contacts, ...enPol.contacts]) {
-      // The private repository's issues and advisories are no channel anyone can reach (R2.a).
-      if (contact.href && FORBIDDEN_HREF.test(contact.href)) {
-        throw new Error(`Policy "${expectedPolicy}" links the private repository: ${contact.href}`);
+      // The repository's issues and advisories are no contact channel until the owner names one (R2.a).
+      if (contact.href && NOOKBAR_REPO_HREF.test(contact.href)) {
+        throw new Error(`Policy "${expectedPolicy}" links into NookBar's repository: ${contact.href}`);
       }
     }
     assertSeoDescriptionRange(`vi.policy.${expectedPolicy}`, viPol.seoDescription);
@@ -398,6 +399,27 @@ export function assertSiblingFacts(locale: string, projects: readonly EcosystemP
       }
     }
   }
+}
+
+/** The release the download section links, checked at build time (R1 of SPEC-NOOKBAR-2026-11-30-001). */
+export function assertReleaseFacts(release: ReleaseFacts): void {
+  const problems: string[] = [];
+  if (!/^[\w.-]+\/[\w.-]+$/.test(release.repository)) {
+    problems.push(`repository "${release.repository}" is not owner/name`);
+  }
+  // The one link into the repository: its latest release, over https, under the repository's current name.
+  const latest = `https://github.com/${release.repository}/releases/latest`;
+  if (release.url !== latest) problems.push(`url ${release.url} is not ${latest}`);
+  for (const chip of RELEASE_CHIPS) {
+    // The names app/scripts/package-release.sh gives its disk images.
+    const packed = `NookBar_<version>_${chip}.dmg`;
+    if (release.diskImages[chip] !== packed) problems.push(`the ${chip} disk image ${release.diskImages[chip]} is not ${packed}`);
+  }
+  if (!release.quarantineCommand.trim()) problems.push("quarantineCommand is empty");
+  for (const [claim, source] of Object.entries(release.sources)) {
+    if (source.trim().length <= 10) problems.push(`${claim} has no source`);
+  }
+  if (problems.length > 0) throw new Error(`NookBar's release facts: ${problems.join("; ")}`);
 }
 
 /** vi and en state the same figures for the same item (r1-web-content-truth-14). */

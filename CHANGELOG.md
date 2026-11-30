@@ -4,6 +4,22 @@ All notable changes to `nookbar-web`. Format: [Keep a Changelog 1.1.0](https://k
 
 ## [Unreleased]
 
+### Added
+
+- A download section on the home page, in Vietnamese and English: a link to NookBar's latest GitHub release
+  (`lucasvu1302/nookbar`), the disk image for each chip (Apple silicon, Intel, universal), macOS 26 or later, how to
+  open a build that is signed ad hoc and not notarized (Privacy & Security › Open Anyway, or `xattr`), and that
+  NookBar has been tried only on Apple silicon Macs with macOS 27. The truth list holds the link, the file names and
+  the command with their sources in the app. (`SPEC-NOOKBAR-2026-11-30-001`)
+
+### Changed
+
+- The header, the hero and the calls to action lead to the download section instead of saying "Coming soon"; the line
+  under the hero, the Terms and the Security page say how builds are published and signed. (`SPEC-NOOKBAR-2026-11-30-001`)
+- The claim checks allow a download label and a negated "not notarized", still refuse "Developer ID" and any claim of
+  notarization, refuse "coming soon" and "not yet released" in NookBar's copy, and let only the latest release link
+  into NookBar's repository. (`SPEC-NOOKBAR-2026-11-30-001`)
+
 ## [0.1.0] - 2026-11-28
 
 The first release of the site: NookBar's home page, a features hub with 16 feature pages and the three policy pages, in Vietnamese and English, saying only what the app does.

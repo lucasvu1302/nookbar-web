@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkPage, claimNumbers, visibleText } from "@/lib/claims";
-import { TRUTH_FACTS, allowedNumbers } from "@/data/facts";
+import { NOOKBAR_RELEASE, RELEASE_CHIPS, TRUTH_FACTS, allowedNumbers } from "@/data/facts";
 import { EN_CONFIG } from "@/data/en";
 import { VI_CONFIG } from "@/data/vi";
 import { POLICY_PAGES } from "@/data/policies";
@@ -12,31 +12,69 @@ import {
 } from "@/data/validate";
 import type { EcosystemProject, ProductConfig } from "@/data/schema";
 
-const home = (body: string) => `<html lang="en"><body><p data-coming-soon>Coming soon</p>${body}</body></html>`;
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const diskImages = RELEASE_CHIPS.map((chip) => NOOKBAR_RELEASE.diskImages[chip]);
 
-describe("the claim check on built pages (R1 of SPEC-WEB-2026-11-28-001)", () => {
+/** The home page's download section as the build writes it: the link, each chip's disk image and the command. */
+const downloadSection = (
+  href = NOOKBAR_RELEASE.url,
+  files: readonly string[] = diskImages,
+  command = NOOKBAR_RELEASE.quarantineCommand,
+) =>
+  `<section id="download"><a data-download href="${href}" target="_blank" rel="noopener noreferrer">Download</a>` +
+  `<table>${files.map((file) => `<tr><td>${escapeHtml(file)}</td></tr>`).join("")}</table>` +
+  `<p><code>${escapeHtml(command)}</code></p></section>`;
+
+const home = (body: string) => `<html lang="en"><body>${downloadSection()}${body}</body></html>`;
+
+describe("the claim check on built pages (R1 of SPEC-WEB-2026-11-28-001, R2 and R4 of SPEC-NOOKBAR-2026-11-30-001)", () => {
   // fx-38: each language's forms on a page of their own, so no branch hides behind another.
-  it("R1.a: reports Developer ID, notarization, a read-only NookBarScanner, download labels and the private repo", () => {
+  it("R4: reports Developer ID, a notarization claim, a read-only NookBarScanner and links into the repository", () => {
     const html = home(
       '<p>Developer ID signed and notarized.</p><p>NookBarScanner is a read-only XPC service.</p>' +
-        '<a href="https://github.com/Lucasvu-Labs/nookbar/issues">Free Download</a>',
+        '<a href="https://github.com/lucasvu1302/nookbar/issues">Free Download</a>',
     );
     const rules = checkPage("/en", html, allowedNumbers()).map((v) => v.rule);
-    expect(rules).toEqual(["developer-id", "notarized", "scanner-read-only", "download", "private-repo-link"]);
-    // The organization's public page is no private-repo link.
+    expect(rules).toEqual(["developer-id", "notarized", "scanner-read-only", "repo-link"]);
+    // The organization's public page is no link into the repository.
     expect(
       checkPage("/en", home('<a href="https://github.com/Lucasvu-Labs">LucasVu Labs</a>'), allowedNumbers()),
     ).toEqual([]);
   });
 
-  it("R1.a (vi): reports the Vietnamese forms on their own", () => {
+  it("R4 (vi): reports the Vietnamese forms on their own; a download label is no claim now", () => {
     const rules = (body: string) =>
       checkPage("/vi/x", `<html lang="vi"><body>${body}</body></html>`, allowedNumbers()).map((v) => v.rule);
-    expect(rules("<p>Tải về ngay</p>")).toEqual(["download"]);
-    expect(rules("<p>Tải xuống bản mới</p>")).toEqual(["download"]);
+    expect(rules("<p>Tải về ngay</p>")).toEqual([]);
+    expect(rules("<p>Tải xuống bản mới</p>")).toEqual([]);
     expect(rules("<p>NookBarScanner chỉ đọc các ứng dụng khác.</p>")).toEqual(["scanner-read-only"]);
     expect(rules("<p>Bản build đã được công chứng.</p>")).toEqual(["notarized"]);
+    expect(rules("<p>Bản dựng được ký ad hoc và chưa được Apple notarize.</p>")).toEqual([]);
     expect(rules("<p>Sắp phát hành</p>")).toEqual([]);
+  });
+
+  it("R4.a, R4.b (neg): a negated notarization is true; a claim in another clause, or any Developer ID, is reported", () => {
+    const rules = (body: string) => checkPage("/en/x", home(body), allowedNumbers()).map((v) => v.rule);
+    expect(rules("<p>NookBar's builds are signed ad hoc and not notarized by Apple.</p>")).toEqual([]);
+    expect(rules("<p>Signed ad hoc, not notarized · No network connections</p>")).toEqual([]);
+    expect(rules("<p>Notarized by Apple.</p>")).toEqual(["notarized"]);
+    expect(rules("<p>Not notarized today, notarized next month.</p>")).toEqual(["notarized"]);
+    expect(rules("<p>No Developer ID yet.</p>")).toEqual(["developer-id"]);
+  });
+
+  it("R4.c (neg): the latest release is the one link into NookBar's repository, under either of its names", () => {
+    const rules = (href: string) =>
+      checkPage("/en/x", home(`<a href="${href}">x</a>`), allowedNumbers()).map((v) => `${v.rule}: ${v.excerpt}`);
+    expect(rules(NOOKBAR_RELEASE.url)).toEqual([]);
+    for (const href of [
+      "https://github.com/lucasvu1302/nookbar/issues",
+      "https://github.com/lucasvu1302/nookbar",
+      "https://github.com/Lucasvu-Labs/nookbar/releases/latest",
+      "https://github.com/Lucasvu-Labs/nookbar/security/advisories",
+    ]) {
+      expect(rules(href)).toEqual([`repo-link: ${href}`]);
+    }
+    expect(rules("https://github.com/Lucasvu-Labs")).toEqual([]);
   });
 
   it("fx-22, fx-33: reads attributes, social cards and JSON-LD too, not only the text between tags", () => {
@@ -45,7 +83,7 @@ describe("the claim check on built pages (R1 of SPEC-WEB-2026-11-28-001)", () =>
         (v) => `${v.rule}: ${v.excerpt}`,
       );
     expect(rules("", '<img alt="Developer ID signed">')).toEqual([expect.stringMatching(/^developer-id: /)]);
-    expect(rules("", '<button aria-label="Free Download"></button>')).toEqual([expect.stringMatching(/^download: /)]);
+    expect(rules("", '<button aria-label="Developer ID build"></button>')).toEqual([expect.stringMatching(/^developer-id: /)]);
     expect(rules("", '<input placeholder="Scans in 12 ms">')).toEqual(["number-not-in-truth-list: 12 ms"]);
     expect(rules("", '<span title="Đã kiểm">x</span>')).toEqual([expect.stringMatching(/^vietnamese-on-english-page: /)]);
     expect(rules('<meta name="description" content="Every 50 seconds">', "")).toEqual(["number-not-in-truth-list: 50 s"]);
@@ -91,11 +129,32 @@ describe("the claim check on built pages (R1 of SPEC-WEB-2026-11-28-001)", () =>
     expect(checkPage("/en/x", home("<p>Save up to 50 profiles across 16 displays.</p>"), allowedNumbers())).toEqual([]);
   });
 
-  it("R1.b: a home page whose main call to action is a link, or missing, is reported", () => {
-    const linked = '<html><body><a data-coming-soon href="/x">Coming soon</a></body></html>';
-    expect(checkPage("/vi", linked, allowedNumbers()).map((v) => v.rule)).toContain("coming-soon-call-to-action");
-    expect(checkPage("/vi", home(""), allowedNumbers())).toEqual([]);
-    // Other pages need no call to action.
+  it("R2.b (neg): a home page without the download link, a disk image or the command is reported", () => {
+    const rules = (section: string) =>
+      checkPage("/vi", `<html lang="vi"><body>${section}</body></html>`, allowedNumbers()).map(
+        (v) => `${v.rule}: ${v.excerpt}`,
+      );
+    const noLink = `download-call-to-action: no data-download link to ${NOOKBAR_RELEASE.url}`;
+    const noFile = (file: string) => `download-call-to-action: no ${file}`;
+    expect(rules(downloadSection())).toEqual([]);
+    expect(rules("<p>Coming soon</p>")).toEqual([
+      noLink,
+      ...diskImages.map(noFile),
+      `download-call-to-action: no ${NOOKBAR_RELEASE.quarantineCommand}`,
+    ]);
+    const elsewhere = "https://github.com/lucasvu1302/nookbar/releases";
+    expect(rules(downloadSection(elsewhere))).toEqual([`repo-link: ${elsewhere}`, noLink]);
+    // The link is the element that carries data-download, and it is a link.
+    expect(rules(downloadSection().replace(/<a data-download href="[^"]*"/, `<a href="${NOOKBAR_RELEASE.url}"`))).toEqual([noLink]);
+    expect(rules(downloadSection().replace("<a data-download", "<p data-download"))).toEqual([noLink]);
+    expect(rules(downloadSection().replace(/ href="[^"]*"/, ""))).toEqual([noLink]);
+    expect(rules(downloadSection(NOOKBAR_RELEASE.url, [diskImages[0]!, diskImages[2]!]))).toEqual([noFile(diskImages[1]!)]);
+    expect(rules(downloadSection(NOOKBAR_RELEASE.url, diskImages, ""))).toEqual([
+      `download-call-to-action: no ${NOOKBAR_RELEASE.quarantineCommand}`,
+    ]);
+    // A file name whose <version> reached the page as a tag shows no version: each name counts as missing.
+    expect(rules(downloadSection().replace(/&lt;version&gt;/g, "<version>"))).toEqual(diskImages.map(noFile));
+    // Other pages need no download section.
     expect(checkPage("/vi/features", "<html><body></body></html>", allowedNumbers())).toEqual([]);
   });
 
@@ -145,18 +204,36 @@ describe("the product copy guard (r1-web-content-truth-9, -15)", () => {
     expect(breaksRule(rule(/developer\s*id/i, false), "No Developer ID yet")).toBe(true);
   });
 
-  it("refuses Developer ID or a download in any of NookBar's strings, examples included", () => {
+  it("R4.a, R4.b (neg): a negation reaches only its own clause, so a notarization claim after it stands", () => {
+    const notarized = rule(/notari[sz]|công\s+chứng/i, true);
+    expect(breaksRule(notarized, "NookBar's builds are signed ad hoc and not notarized by Apple.")).toBe(false);
+    expect(breaksRule(notarized, "Bản dựng được ký ad hoc và chưa được Apple notarize.")).toBe(false);
+    expect(breaksRule(notarized, "Not notarized today, notarized next month.")).toBe(true);
+    expect(breaksRule(notarized, "Bản dựng đã được công chứng.")).toBe(true);
+  });
+
+  it("R3.b, R4 (neg): refuses Developer ID, a notarization claim or a not-yet-released line in NookBar's strings", () => {
     const broken = (patch: (config: ProductConfig) => ProductConfig) => () =>
       assertProductTruthCopy([patch(EN_CONFIG)]);
-    expect(broken((c) => ({ ...c, labels: { ...c.labels, macRequirement: "Developer ID signed" } }))).toThrow(
-      /macRequirement/,
-    );
+    const label = (key: string, text: string) => broken((c) => ({ ...c, labels: { ...c.labels, [key]: text } }));
+    expect(label("macRequirement", "Developer ID signed")).toThrow(/macRequirement/);
+    expect(label("macRequirement", "Notarized by Apple")).toThrow(/macRequirement/);
+    expect(label("macRequirement", "Signed ad hoc, not notarized")).not.toThrow();
+    expect(label("ctaPrimaryButton", "Coming soon")).toThrow(/ctaPrimaryButton/);
+    // A download is no claim now; an example that says NookBar is unreleased is one.
+    expect(broken((c) => ({ ...c, automationExamples: [{ kind: "Shortcuts", code: "Download NookBar", summary: "x" }] }))).not.toThrow();
     expect(
       broken((c) => ({
         ...c,
-        automationExamples: [{ kind: "Shortcuts", code: "Download NookBar", summary: "x" }],
+        automationExamples: [{ kind: "Shortcuts", code: "x", summary: "NookBar is not yet released." }],
       })),
-    ).toThrow(/automationExamples\[0\]\.code/);
+    ).toThrow(/automationExamples\[0\]\.summary/);
+    expect(() =>
+      assertProductTruthCopy([{ ...VI_CONFIG, labels: { ...VI_CONFIG.labels, navDownload: "Sắp ra mắt" } }]),
+    ).toThrow(/navDownload/);
+    expect(() => assertProductTruthCopy([{ ...VI_CONFIG, seoDescription: "NookBar chưa phát hành." }])).toThrow(
+      /seoDescription/,
+    );
     expect(() => assertProductTruthCopy([VI_CONFIG, EN_CONFIG])).not.toThrow();
   });
 
@@ -199,10 +276,10 @@ describe("the product copy guard (r1-web-content-truth-9, -15)", () => {
     );
   });
 
-  it("R2.a (neg): no policy page links the private repository", () => {
+  it("R2.a (neg): no policy page links into NookBar's repository, under either of its names", () => {
     for (const page of [...POLICY_PAGES.vi, ...POLICY_PAGES.en]) {
       for (const contact of page.contacts) {
-        expect(contact.href ?? "").not.toMatch(/github\.com\/lucasvu-labs\/nookbar/i);
+        expect(contact.href ?? "").not.toMatch(/github\.com\/[^/]+\/nookbar/i);
       }
     }
   });

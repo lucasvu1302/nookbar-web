@@ -528,11 +528,13 @@ describe("R1, R2 & INV2: 16-feature bilingual catalog, 165/168 (98.21%) spec par
     expect(viPolicies.map((p) => p.slug)).toEqual(["privacy", "terms", "security"]);
     expect(enPolicies.map((p) => p.slug)).toEqual(["privacy", "terms", "security"]);
 
+    // Terms and Security changed with the download section (SPEC-NOOKBAR-2026-11-30-001 R3); Privacy did not.
+    const effective = ["2026-11-27", "2026-11-30", "2026-11-30"];
     for (let idx = 0; idx < 3; idx += 1) {
       const vp = viPolicies[idx]!;
       const ep = enPolicies[idx]!;
-      expect(vp.effectiveDate).toBe("2026-11-27");
-      expect(ep.effectiveDate).toBe("2026-11-27");
+      expect(vp.effectiveDate).toBe(effective[idx]);
+      expect(ep.effectiveDate).toBe(effective[idx]);
       expect(vp.summaryMetrics.length).toBeGreaterThanOrEqual(3);
       expect(ep.summaryMetrics.length).toBeGreaterThanOrEqual(3);
       expect(vp.sections.length).toBeGreaterThanOrEqual(4);

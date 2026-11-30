@@ -6,6 +6,7 @@ import { HeroNotchBeforeAfter } from "@/components/HeroNotchBeforeAfter";
 import { InteractiveHeroStage } from "@/components/InteractiveHeroStage";
 import { InteractivePlaygroundIsland } from "@/components/InteractivePlaygroundIsland";
 import { LOCALES, getProductConfig, type FeatureSlug, type Locale } from "@/data";
+import { NOOKBAR_RELEASE, RELEASE_CHIPS } from "@/data/facts";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { buildHomeJsonLd } from "@/lib/seo";
 
@@ -84,14 +85,14 @@ const heroHeadlineAccent =
         </p>
 
         <div class="swb-hero-enter swb-delay-3 mt-8 flex flex-wrap items-center justify-center gap-3">
-          {/* NookBar is not released: the main call to action says so and links nowhere (R1.b). */}
-          <p
-            class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-6 text-sm font-semibold text-[#1d1d1f]"
-            data-coming-soon
+          {/* The main call to action leads to the download section and its first-open note (R3 of SPEC-NOOKBAR-2026-11-30-001). */}
+          <a
+            href="#download"
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white shadow-[0_10px_26px_rgba(0,113,227,0.28)] transition hover:bg-[#0062C4]"
           >
-            <span>{config.labels.comingSoonLabel}</span>
-            <span class="sr-only"> – {config.labels.comingSoonDetail}</span>
-          </p>
+            <span>{config.labels.ctaPrimaryButton}</span>
+            <span aria-hidden="true">↓</span>
+          </a>
           <a
             href="#playground"
             class="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-[#0071E3]/35 bg-[#0071E3]/[0.07] px-5 text-sm font-semibold text-(--swb-text-accent) transition hover:bg-[#0071E3] hover:text-white"
@@ -603,8 +604,8 @@ const heroHeadlineAccent =
       </div>
     </section>
 
-    {/* 11. Grand Finale Midnight XDR Horizon CTA */}
-    <section class="swb-scroll-reveal mt-28">
+    {/* 11. Grand Finale Midnight XDR Horizon CTA: the download section, with the latest release, the disk image per chip and the first open (R2 of SPEC-NOOKBAR-2026-11-30-001) */}
+    <section id="download" class="swb-scroll-reveal mt-28 scroll-mt-36 lg:scroll-mt-24">
       <div class="swb-midnight-theater rounded-[36px] px-6 pt-0 pb-12 text-center text-white sm:px-14 sm:pb-16">
         {/* Curved MacBook Pro Notch Silhouette Crown */}
         <div aria-hidden="true" class="mx-auto flex justify-center">
@@ -625,16 +626,61 @@ const heroHeadlineAccent =
           {config.labels.ctaSubtitle}
         </p>
         <div class="mt-8 flex flex-wrap justify-center gap-3.5">
-          <p class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.08] px-7 text-sm font-semibold text-white">
-            <span>{config.labels.ctaPrimaryButton}</span>
-            <span class="sr-only"> – {config.labels.comingSoonDetail}</span>
-          </p>
+          <a
+            href={NOOKBAR_RELEASE.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-download
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-[#1d1d1f] transition hover:bg-zinc-200"
+          >
+            <span>{config.labels.download.buttonLabel}</span>
+            <span class="sr-only"> {config.labels.opensInNewTabLabel}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
           <a
             href={`/${locale}/features`}
             class="inline-flex h-12 items-center justify-center rounded-full border border-white/18 bg-white/[0.08] px-6 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15"
           >
             {config.labels.ctaSecondaryButton}
           </a>
+        </div>
+
+        <div class="mx-auto mt-10 grid max-w-4xl gap-4 text-left md:grid-cols-2">
+          <div class="rounded-2xl border border-white/15 bg-white/[0.06] p-5 sm:p-6">
+            <table class="w-full text-sm">
+              <caption class="mb-3 text-left text-sm font-semibold text-white">
+                {config.labels.download.tableCaption}
+              </caption>
+              <thead>
+                <tr class="text-left text-xs tracking-wider text-zinc-400 uppercase">
+                  <th scope="col" class="pb-2 pr-3 font-semibold">{config.labels.download.chipColumn}</th>
+                  <th scope="col" class="pb-2 font-semibold">{config.labels.download.fileColumn}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  RELEASE_CHIPS.map((chip) => (
+                    <tr class="border-t border-white/10 align-top">
+                      <th scope="row" class="py-2.5 pr-3 font-medium text-zinc-200">
+                        {config.labels.download.chips[chip]}
+                      </th>
+                      <td class="py-2.5 font-mono text-xs break-all text-[#9BD0FF]">{NOOKBAR_RELEASE.diskImages[chip]}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+            <p class="mt-4 text-xs text-zinc-300">{config.labels.download.requirement}</p>
+          </div>
+          <div class="rounded-2xl border border-white/15 bg-white/[0.06] p-5 sm:p-6">
+            <h3 class="text-sm font-semibold text-white">{config.labels.download.firstOpenTitle}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-zinc-300">{config.labels.download.firstOpenBody}</p>
+            <p class="mt-3 text-sm text-zinc-300">{config.labels.download.quarantineLead}</p>
+            <p class="mt-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2.5">
+              <code class="font-mono text-xs break-all text-[#9BD0FF]">{NOOKBAR_RELEASE.quarantineCommand}</code>
+            </p>
+            <p class="mt-4 text-xs text-zinc-400">{config.labels.download.testedNote}</p>
+          </div>
         </div>
       </div>
     </section>

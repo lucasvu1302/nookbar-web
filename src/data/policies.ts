@@ -1,8 +1,9 @@
 import type { Locale, PolicyPage } from "./schema";
 
 /**
- * NookBar's repository is private until the public release, so no page points at its issues or advisories; the
- * official contact channel is published with the release (R2, R2.a of SPEC-WEB-2026-11-28-001).
+ * No page points at the repository's issues or advisories: the official contact channel is published with the public
+ * release (R2, R2.a of SPEC-WEB-2026-11-28-001). The repository's latest release is the one link into it, from the home
+ * page's download section (SPEC-NOOKBAR-2026-11-30-001).
  */
 const CONTACT_VI = [
   {
@@ -97,10 +98,10 @@ export const POLICY_PAGES: Readonly<Record<Locale, readonly PolicyPage[]>> = {
       title: "Điều khoản sử dụng",
       seoTitle: "Điều khoản sử dụng — NookBar cho macOS",
       seoDescription:
-        "Điều khoản sử dụng NookBar cho macOS 26 trở lên: miễn phí khi phát hành, LucasVu Labs bảo lưu mọi quyền, phân phối ngoài Mac App Store.",
+        "Điều khoản sử dụng NookBar cho macOS 26 trở lên: miễn phí, LucasVu Labs bảo lưu mọi quyền, phân phối ngoài Mac App Store qua GitHub Releases.",
       heroLead:
         "Khi cài đặt hoặc sử dụng NookBar, hay truy cập trang web nookbar.lucasvu.io.vn, bạn đồng ý với các điều khoản sử dụng dưới đây do LucasVu Labs ban hành.",
-      effectiveDate: "2026-11-27",
+      effectiveDate: "2026-11-30",
       summaryMetrics: [
         { label: "Chi phí bản quyền", value: "Miễn phí ($0)" },
         { label: "Hệ điều hành hỗ trợ", value: "macOS 26 trở lên" },
@@ -124,8 +125,8 @@ export const POLICY_PAGES: Readonly<Record<Locale, readonly PolicyPage[]>> = {
           summary:
             "NookBar là ứng dụng gốc Swift 6.2 cho macOS 26 trở lên, đã kiểm trên macOS 27 với Apple silicon. Bản dựng chạy được trên Apple silicon lẫn Intel; máy Intel chỉ chạy tới macOS 26 và chưa được kiểm.",
           bullets: [
-            "NookBar chưa phát hành. Khi phát hành, ứng dụng sẽ được phân phối ngoài Mac App Store qua kênh chính thức của LucasVu Labs, với Hardened Runtime bật sẵn.",
-            "Hãy chỉ cài NookBar từ kênh chính thức được công bố cùng bản phát hành.",
+            "NookBar được phân phối ngoài Mac App Store, dưới dạng bản dựng trên trang GitHub Releases của ứng dụng, ký ad hoc với Hardened Runtime và chưa được Apple notarize.",
+            "Hãy chỉ cài NookBar từ trang GitHub Releases của ứng dụng.",
             "LucasVu Labs có thể cập nhật tính năng, điều chỉnh giới hạn tương thích hệ điều hành hoặc ngừng hỗ trợ các bản dựng thử nghiệm cũ bất kỳ lúc nào mà không cần báo trước.",
           ],
         },
@@ -168,7 +169,7 @@ export const POLICY_PAGES: Readonly<Record<Locale, readonly PolicyPage[]>> = {
         "Bảo mật và quyền macOS của NookBar: 0 quyền khi mở đầu, dịch vụ NookBarScanner XPC cô lập, phím tắt Carbon và ký quy tắc kịch bản HMAC-SHA256.",
       heroLead:
         "NookBar tách bạch từng ranh giới đặc quyền trên macOS: khởi chạy ngay với 0 quyền hệ thống, cô lập truy vấn Trợ năng sang tiến trình XPC riêng và ký xác thực từng kịch bản tự động bằng khoá Keychain cá nhân.",
-      effectiveDate: "2026-11-27",
+      effectiveDate: "2026-11-30",
       summaryMetrics: [
         { label: "Quyền bắt buộc khi mở đầu", value: "0 quyền" },
         { label: "Chờ quét XPC lâu nhất", value: "1 s" },
@@ -214,7 +215,7 @@ export const POLICY_PAGES: Readonly<Record<Locale, readonly PolicyPage[]>> = {
           summary:
             "Cả ứng dụng lẫn bộ chứa phục vụ trang web đều được cấu hình để giảm bề mặt tấn công.",
           bullets: [
-            "Bản dựng Release của NookBar bật Hardened Runtime. Cách ký của bản phát hành công khai sẽ được nêu khi phát hành.",
+            "Bản dựng Release của NookBar bật Hardened Runtime. Chúng được ký ad hoc và chưa được Apple notarize, nên macOS sẽ hỏi bạn cho phép lần mở đầu trong Privacy & Security.",
             "Trang web tĩnh chạy trong bộ chứa nginx không đặc quyền; mọi phản hồi mang X-Content-Type-Options, X-Frame-Options, Referrer-Policy và Permissions-Policy, và các trang mang Content-Security-Policy chỉ cho phép script của chính trang.",
             "Kênh báo lỗ hổng riêng tư sẽ được công bố cùng bản phát hành công khai; tới lúc đó, xin đừng công bố lỗ hổng nào bạn tìm thấy.",
           ],
@@ -305,10 +306,10 @@ export const POLICY_PAGES: Readonly<Record<Locale, readonly PolicyPage[]>> = {
       title: "Terms of Use",
       seoTitle: "Terms of Use — NookBar for macOS",
       seoDescription:
-        "NookBar Terms of Use for macOS 26 and later: free to use once released, all rights reserved by LucasVu Labs, distributed outside the Mac App Store.",
+        "NookBar Terms of Use for macOS 26 and later: free to use, all rights reserved by LucasVu Labs, distributed outside the Mac App Store on GitHub Releases.",
       heroLead:
         "By installing or using NookBar, or visiting nookbar.lucasvu.io.vn, you agree to these Terms of Use published by LucasVu Labs.",
-      effectiveDate: "2026-11-27",
+      effectiveDate: "2026-11-30",
       summaryMetrics: [
         { label: "Software price", value: "Free ($0)" },
         { label: "Supported OS", value: "macOS 26 and later" },
@@ -332,8 +333,8 @@ export const POLICY_PAGES: Readonly<Record<Locale, readonly PolicyPage[]>> = {
           summary:
             "NookBar is a native Swift 6.2 app for macOS 26 or later, tested on macOS 27 with Apple silicon. The build runs on Apple silicon and Intel; Intel Macs run macOS 26 at most and are untested.",
           bullets: [
-            "NookBar is not released yet. When it is, it will ship outside the Mac App Store through LucasVu Labs' official channel, built with Hardened Runtime.",
-            "Install NookBar only from the official channel published with the release.",
+            "NookBar ships outside the Mac App Store, as builds on its GitHub Releases page, signed ad hoc with the Hardened Runtime and not notarized by Apple.",
+            "Install NookBar only from its GitHub Releases page.",
             "LucasVu Labs may update features, refine OS compatibility boundaries, or retire pre-release builds at any time without prior notice.",
           ],
         },
@@ -376,7 +377,7 @@ export const POLICY_PAGES: Readonly<Record<Locale, readonly PolicyPage[]>> = {
         "NookBar Security and macOS Permissions: zero launch grants, isolated NookBarScanner XPC, Carbon hotkeys, and Keychain HMAC-SHA256 rule signing.",
       heroLead:
         "NookBar enforces strict privilege boundaries on macOS: launching with zero required system grants, isolating third-party Accessibility reads inside a dedicated XPC service, and signing user script rules with a personal Keychain key.",
-      effectiveDate: "2026-11-27",
+      effectiveDate: "2026-11-30",
       summaryMetrics: [
         { label: "Required grants at launch", value: "0 grants" },
         { label: "Longest XPC scan wait", value: "1 s" },
@@ -422,7 +423,7 @@ export const POLICY_PAGES: Readonly<Record<Locale, readonly PolicyPage[]>> = {
           summary:
             "Both the app and the site's container are configured to keep the attack surface small.",
           bullets: [
-            "NookBar's Release builds enable the Hardened Runtime. How the public release is signed will be stated when it ships.",
+            "NookBar's Release builds enable the Hardened Runtime. They are signed ad hoc and not notarized by Apple, so macOS asks you to approve their first open in Privacy & Security.",
             "This static site runs in an unprivileged nginx container; every response carries X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy, and its pages carry a Content-Security-Policy that allows only the site's own scripts.",
             "A private channel for vulnerability reports will be published with the public release; until then, please do not publish a vulnerability you find.",
           ],
