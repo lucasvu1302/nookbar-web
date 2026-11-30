@@ -1,7 +1,9 @@
 # NookBar Web (`nookbar-web`)
 
 The bilingual (`vi` / `en`) landing site for **NookBar**, a native menu bar manager for macOS 26 and later, and for the
-**LucasVu Labs** apps around it. NookBar is not released yet: the site says so and links to no download.
+**LucasVu Labs** apps around it. NookBar's builds are on GitHub Releases: the home page's download section links the
+latest release, names the disk image for each chip, and says how to open a build that is signed ad hoc and not
+notarized.
 
 Every product claim and figure on the site comes from a truth list with its source in the app
 (`src/data/facts.ts`), and the build is checked against it (see "Checks").
@@ -39,9 +41,12 @@ pnpm remotion:studio  # Remotion Studio
 
 ## Checks
 
-- `scripts/check-claims.ts` reads every built page: no "Developer ID", notarization, "read-only" scanner, download
-  label or link to the private repository; the home page's call to action says the app is coming and is no link; no
-  Vietnamese on English pages; every figure is in the truth list; every page has a CSP whose script hashes match.
-- `src/data/validate.ts` checks the copy at build time: both languages say the same thing with the same figures, and
-  the sibling apps' cards match their own facts.
+- `scripts/check-claims.ts` reads every built page: no "Developer ID", no claim of notarization (a negated "not
+  notarized" is true), no "read-only" scanner, and no link into NookBar's repository other than its latest release;
+  each home page links that release from its download section (`data-download`) and shows each chip's disk image and
+  the quarantine command; no Vietnamese on English pages; every figure is in the truth list; every page has a CSP whose
+  script hashes match.
+- `src/data/validate.ts` checks the copy at build time: both languages say the same thing with the same figures,
+  NookBar's copy never says it is coming soon or not yet released, the release facts (`NOOKBAR_RELEASE` in
+  `src/data/facts.ts`) link the repository's latest release, and the sibling apps' cards match their own facts.
 - `scripts/image-smoke.sh` is the image check CI runs after `make check`.

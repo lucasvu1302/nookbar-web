@@ -107,3 +107,48 @@ export const TRUTH_FACTS: readonly TruthFact[] = [
 export function allowedNumbers(): ReadonlySet<string> {
   return new Set(TRUTH_FACTS.map((fact) => fact.token));
 }
+
+/** The chips NookBar's release builds come for, in the order the download table lists them. */
+export const RELEASE_CHIPS = ["arm64", "x86_64", "universal"] as const;
+export type ReleaseChip = (typeof RELEASE_CHIPS)[number];
+
+/** Each value below, and each claim the download section makes beside them, by the key its source is kept under. */
+export type ReleaseClaim = "repository" | "diskImages" | "quarantineCommand" | "signing" | "minimumMacOS" | "testedOn";
+
+/**
+ * Where NookBar's builds are published, and what a visitor needs to pick and open one (R1 of
+ * SPEC-NOOKBAR-2026-11-30-001). The home page's download section and the claim check read it; `assertReleaseFacts` in
+ * `validate.ts` checks it at build time. Paths are relative to the workspace root.
+ */
+export interface ReleaseFacts {
+  /** The app's GitHub repository, as `owner/name`. */
+  readonly repository: string;
+  /** The repository's latest release, which carries the newest version's files. */
+  readonly url: string;
+  /** Each chip's disk image; the version stays `<version>` because the link opens whichever release is the latest. */
+  readonly diskImages: Readonly<Record<ReleaseChip, string>>;
+  /** The Terminal command that clears a downloaded copy's quarantine flag before its first open. */
+  readonly quarantineCommand: string;
+  readonly sources: Readonly<Record<ReleaseClaim, string>>;
+}
+
+export const NOOKBAR_RELEASE: ReleaseFacts = {
+  repository: "lucasvu1302/nookbar",
+  url: "https://github.com/lucasvu1302/nookbar/releases/latest",
+  diskImages: {
+    arm64: "NookBar_<version>_arm64.dmg",
+    x86_64: "NookBar_<version>_x86_64.dmg",
+    universal: "NookBar_<version>_universal.dmg",
+  },
+  quarantineCommand: "xattr -dr com.apple.quarantine /Applications/NookBar.app",
+  sources: {
+    repository:
+      "app's git remote and app/README.md Install (the latest release); the repository moved from Lucasvu-Labs/nookbar on 2026-11-30, and the old name only redirects",
+    diskImages:
+      "app/scripts/package-release.sh (NookBar_<version>_<arch>.dmg for arm64, x86_64 and universal); app/README.md Install › 1. Download",
+    quarantineCommand: "app/README.md Install › 3. Open it the first time",
+    signing: "app/decisions/ADR-FURL-2026-11-30-001 (release builds signed ad hoc with the Hardened Runtime, not notarized)",
+    minimumMacOS: "app/README.md Install (NookBar needs macOS 26 or later); app/AGENTS.md (deployment target macOS 26.0)",
+    testedOn: "app/README.md (tried only on Apple silicon Macs with macOS 27 so far)",
+  },
+};

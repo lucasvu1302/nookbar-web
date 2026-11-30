@@ -10,12 +10,19 @@ import {
   type PolicySlug,
   type ProductConfig,
 } from "./schema";
-import { assertNumberParity, assertProductTruthCopy, validateBilingualConfigs } from "./validate";
+import { NOOKBAR_RELEASE } from "./facts";
+import {
+  assertNumberParity,
+  assertProductTruthCopy,
+  assertReleaseFacts,
+  validateBilingualConfigs,
+} from "./validate";
 import { VI_CONFIG } from "./vi";
 
 validateBilingualConfigs(VI_CONFIG, EN_CONFIG);
 assertProductTruthCopy([VI_CONFIG, EN_CONFIG]);
 assertNumberParity(VI_CONFIG, EN_CONFIG);
+assertReleaseFacts(NOOKBAR_RELEASE);
 
 export const CONFIGS: Readonly<Record<Locale, ProductConfig>> = {
   vi: VI_CONFIG,

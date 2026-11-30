@@ -37,7 +37,7 @@ describe("scripts/check-claims.ts on a built site (fx-32)", () => {
     const dist = site({
       "en/privacy/index.html": page("<p>NookBar keeps 48 pt beside the notch.</p>"),
       "index.html": page("", `<meta http-equiv="refresh" content="0;url=/vi">${policy}`),
-      "_astro/chunk.html": page("Free Download"),
+      "_astro/chunk.html": page("Developer ID"),
     });
     const result = run(dist);
     expect(result.stderr).toBe("");
@@ -47,16 +47,24 @@ describe("scripts/check-claims.ts on a built site (fx-32)", () => {
 
   it("(neg) fails with each page's name and rule, a stub without a policy included", () => {
     const dist = site({
-      "en/features/x/index.html": page("<a>Free Download</a>"),
+      "en/features/x/index.html": page("<p>Notarized by Apple.</p>"),
       "vi/privacy/index.html": page("<p>Quét mỗi 12 ms</p>", policy, "vi"),
       "privacy/index.html": `<meta http-equiv="refresh" content="0;url=/vi/privacy">`,
     });
     const result = run(dist);
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("/en/features/x: download: ");
+    expect(result.stderr).toContain("/en/features/x: notarized: ");
     expect(result.stderr).toContain("/vi/privacy: number-not-in-truth-list: 12 ms");
     expect(result.stderr).toContain("/privacy: csp: no Content-Security-Policy meta element");
     expect(result.stderr).toContain("check-claims: 3 violation(s) on 3 page(s)");
+  });
+
+  it("(neg) fails a home page without the download section (R2.b of SPEC-NOOKBAR-2026-11-30-001)", () => {
+    const result = run(site({ "en/index.html": page("<p>Coming soon</p>") }));
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      "/en: download-call-to-action: no data-download link to https://github.com/lucasvu1302/nookbar/releases/latest",
+    );
   });
 
   it("(neg) fails on a folder with no page, as before a build", () => {

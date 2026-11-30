@@ -1,3 +1,5 @@
+import type { ReleaseChip } from "./facts";
+
 export const LOCALES = ["vi", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "vi";
@@ -138,6 +140,23 @@ export interface AutomationExample {
   readonly summary: string;
 }
 
+/**
+ * The download section's words (R2 of SPEC-NOOKBAR-2026-11-30-001). The link, the file names and the command are no
+ * copy: they come from `NOOKBAR_RELEASE` in `facts.ts`, the same in both languages.
+ */
+export interface DownloadLabels {
+  readonly buttonLabel: string;
+  readonly tableCaption: string;
+  readonly chipColumn: string;
+  readonly fileColumn: string;
+  readonly chips: Readonly<Record<ReleaseChip, string>>;
+  readonly requirement: string;
+  readonly firstOpenTitle: string;
+  readonly firstOpenBody: string;
+  readonly quarantineLead: string;
+  readonly testedNote: string;
+}
+
 export interface UILabels {
   readonly navFeatures: string;
   readonly navPlayground: string;
@@ -146,6 +165,7 @@ export interface UILabels {
   readonly navAutomation: string;
   readonly navFaq: string;
   readonly navEcosystem: string;
+  /** The header's link to the home page's download section. */
   readonly navDownload: string;
   readonly primaryNavAriaLabel: string;
   readonly mobileNavAriaLabel: string;
@@ -203,9 +223,8 @@ export interface UILabels {
   readonly policyEffectiveLabel: string;
   readonly policyCrossNavTitle: string;
   readonly policyContactTitle: string;
-  /** NookBar is not released: the header and the main call to action say so, with no link (R1.b). */
-  readonly comingSoonLabel: string;
-  readonly comingSoonDetail: string;
+  /** The home page's download section; the header and the calls to action lead to it (R2, R3 of SPEC-NOOKBAR-2026-11-30-001). */
+  readonly download: DownloadLabels;
   readonly ecosystemInDevelopmentLabel: string;
   readonly opensInNewTabLabel: string;
   readonly skipToContentLabel: string;

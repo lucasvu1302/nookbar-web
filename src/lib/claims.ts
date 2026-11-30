@@ -1,9 +1,11 @@
 /**
- * The claim checker on the built site (R1, D1 of SPEC-WEB-2026-11-28-001): every page's text is scanned for phrases no
- * page may carry before NookBar ships, for links to the private repository, for Vietnamese on English pages, and for
- * figures that the truth list (`src/data/facts.ts`) does not hold. The text is what a visitor sees or hears: the text
- * between tags, the labels and titles of elements, the page's description and social card, and its JSON-LD.
+ * The claim checker on the built site (R1, D1 of SPEC-WEB-2026-11-28-001; R2, R4 of SPEC-NOOKBAR-2026-11-30-001):
+ * every page's text is scanned for phrases no page may carry, for links into NookBar's repository other than its latest
+ * release, for Vietnamese on English pages, and for figures that the truth list (`src/data/facts.ts`) does not hold;
+ * each home page must carry the download section. The text is what a visitor sees or hears: the text between tags,
+ * the labels and titles of elements, the page's description and social card, and its JSON-LD.
  */
+import { NOOKBAR_RELEASE, RELEASE_CHIPS } from "../data/facts.ts";
 
 export interface ClaimViolation {
   readonly page: string;
@@ -15,28 +17,52 @@ export interface ForbiddenPhrase {
   readonly id: string;
   readonly pattern: RegExp;
   readonly reason: string;
+  /** A negation just before the match, in its own clause, makes it true ("not notarized"). */
+  readonly negatable?: boolean;
 }
 
-/** Phrases no page carries until NookBar has a public release (R1.a). */
+/** Phrases no page carries (R1.a of SPEC-WEB-2026-11-28-001, R4 of SPEC-NOOKBAR-2026-11-30-001). */
 export const FORBIDDEN_PAGE_PHRASES: readonly ForbiddenPhrase[] = [
-  { id: "developer-id", pattern: /developer\s*id/i, reason: "NookBar has no Developer ID build yet" },
+  { id: "developer-id", pattern: /developer\s*id/i, reason: "NookBar has no Developer ID: its builds are signed ad hoc" },
   // "công chứng" is how Vietnamese copy says notarized (validate.ts refuses it in the data too).
-  { id: "notarized", pattern: /notari[sz]|công\s+chứng/i, reason: "NookBar is not notarized yet" },
+  {
+    id: "notarized",
+    pattern: /notari[sz]|công\s+chứng/i,
+    reason: "NookBar's builds are not notarized: only a negated mention is true",
+    negatable: true,
+  },
   {
     id: "scanner-read-only",
     pattern:
       /NookBarScanner[^.!?\n]{0,80}(?:read-only|chỉ đọc)|(?:read-only|chỉ đọc)[^.!?\n]{0,80}NookBarScanner/i,
     reason: "NookBarScanner reads other apps and also presses an item that has no room",
   },
-  {
-    id: "download",
-    pattern: /\b(?:free\s+)?download\b|tải\s+về|tải\s+xuống/i,
-    reason: "There is nothing to download before the public release",
-  },
 ];
 
-/** Links to the private repository and its issue or advisory pages (R1.a, R2.a). */
-export const FORBIDDEN_HREF = /^https?:\/\/github\.com\/lucasvu-labs\/nookbar(?:[/?#.]|$)/i;
+/**
+ * Links into NookBar's repository under any owner, its former name `Lucasvu-Labs/nookbar` included: only its latest
+ * release may be linked (R4.c of SPEC-NOOKBAR-2026-11-30-001), and no policy contact links it (R2.a).
+ */
+export const NOOKBAR_REPO_HREF = /^https?:\/\/github\.com\/[^/?#]+\/nookbar(?:[/?#.]|$)/i;
+
+const NEGATION = /\b(?:not|never|no|without|isn't|doesn't|won't|zero)\b|không|chưa|chẳng/i;
+/** What ends a clause, so a negation before it reaches no claim after it ("Not notarized today, notarized later"). */
+const CLAUSE_BREAK = /[,;:.!?·()—–\n]/;
+
+/** Whether one of the three words before `index`, in the same clause, negates what stands there. */
+function negatedAt(text: string, index: number): boolean {
+  const before = text.slice(0, index).split(CLAUSE_BREAK).pop()!;
+  return NEGATION.test(before.trim().split(/\s+/).slice(-3).join(" "));
+}
+
+/** Where `pattern` first states its claim in `text`: a match, not negated when the claim may be negated. */
+export function claimIndex(pattern: RegExp, negatable: boolean, text: string): number | undefined {
+  const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
+  for (const match of text.matchAll(new RegExp(pattern.source, flags))) {
+    if (!negatable || !negatedAt(text, match.index)) return match.index;
+  }
+  return undefined;
+}
 
 /** Letters only Vietnamese uses, which an English page must not show (R5.a). */
 const VIETNAMESE_LETTERS =
@@ -306,17 +332,35 @@ export function claimNumbers(text: string): string[] {
   return found;
 }
 
+/** What the home page's download section misses: its link to the latest release, a disk image or the command. */
+function downloadSectionGaps(html: string): string[] {
+  const gaps: string[] = [];
+  const linked = [...html.matchAll(/<a\b[^>]*>/gi)].some(([tag]) => {
+    const href = /\shref\s*=\s*"([^"]*)"/i.exec(tag)?.[1];
+    return /\sdata-download\b/i.test(tag) && href !== undefined && decodeEntities(href) === NOOKBAR_RELEASE.url;
+  });
+  if (!linked) gaps.push(`no data-download link to ${NOOKBAR_RELEASE.url}`);
+  // The names as a visitor reads them: a <version> that reached the page as a tag is gone from the text.
+  const shown = visibleText(html);
+  for (const file of [...RELEASE_CHIPS.map((chip) => NOOKBAR_RELEASE.diskImages[chip]), NOOKBAR_RELEASE.quarantineCommand]) {
+    if (!shown.includes(file)) gaps.push(`no ${file}`);
+  }
+  return gaps;
+}
+
 /** What is wrong on one built page, `page` being its path in the site. */
 export function checkPage(page: string, html: string, allowedNumbers: ReadonlySet<string>): ClaimViolation[] {
   // Each text on its own line, so no phrase reads across a label and the text beside it.
   const text = [visibleText(html), ...attributeTexts(html)].join("\n");
   const violations: ClaimViolation[] = [];
   for (const phrase of FORBIDDEN_PAGE_PHRASES) {
-    const match = phrase.pattern.exec(text);
-    if (match) violations.push({ page, rule: phrase.id, excerpt: excerptAround(text, match.index) });
+    const index = claimIndex(phrase.pattern, phrase.negatable ?? false, text);
+    if (index !== undefined) violations.push({ page, rule: phrase.id, excerpt: excerptAround(text, index) });
   }
   for (const href of hrefs(html)) {
-    if (FORBIDDEN_HREF.test(href)) violations.push({ page, rule: "private-repo-link", excerpt: href });
+    if (NOOKBAR_REPO_HREF.test(href) && href !== NOOKBAR_RELEASE.url) {
+      violations.push({ page, rule: "repo-link", excerpt: href });
+    }
   }
   if (/^\/?en(?:\/|$)/.test(page) || /\blang="en"/.test(html.slice(0, 400))) {
     let english = text;
@@ -324,9 +368,10 @@ export function checkPage(page: string, html: string, allowedNumbers: ReadonlySe
     const match = VIETNAMESE_LETTERS.exec(english);
     if (match) violations.push({ page, rule: "vietnamese-on-english-page", excerpt: excerptAround(english, match.index) });
   }
-  // The home pages' main call to action says NookBar is coming and links nowhere (R1.b).
-  if (/^\/(?:vi|en)$/.test(page) && !/<(?!a\b)\w+\b[^>]*\bdata-coming-soon\b/.test(html)) {
-    violations.push({ page, rule: "coming-soon-call-to-action", excerpt: "no data-coming-soon element that is not a link" });
+  // Each home page links the latest release and names each disk image and the first open's command (R2 of
+  // SPEC-NOOKBAR-2026-11-30-001).
+  if (/^\/(?:vi|en)$/.test(page)) {
+    for (const excerpt of downloadSectionGaps(html)) violations.push({ page, rule: "download-call-to-action", excerpt });
   }
   for (const number of new Set(text.split("\n").flatMap(claimNumbers))) {
     if (!allowedNumbers.has(number)) violations.push({ page, rule: "number-not-in-truth-list", excerpt: number });

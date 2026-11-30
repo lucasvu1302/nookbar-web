@@ -115,9 +115,13 @@ const navLinks = [
           >
             {switchLocale}<span class="sr-only"> – {switchLanguageName}</span>
           </a>
-          <span class="inline-flex h-8 items-center justify-center rounded-full border border-black/10 bg-white px-4 text-xs font-semibold whitespace-nowrap text-[#1d1d1f]">
-            {config.labels.comingSoonLabel}
-          </span>
+          {/* The home page's download section, from every page (R3 of SPEC-NOOKBAR-2026-11-30-001). */}
+          <a
+            href={`/${locale}#download`}
+            class="inline-flex h-8 items-center justify-center rounded-full bg-[#0071E3] px-4 text-xs font-semibold whitespace-nowrap text-white transition hover:bg-[#0062C4]"
+          >
+            {config.labels.navDownload}
+          </a>
         </div>
       </nav>
 

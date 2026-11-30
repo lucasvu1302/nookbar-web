@@ -95,10 +95,14 @@ const jsonLd = buildFeaturesCatalogJsonLd(locale);
           {config.labels.ctaSubtitle}
         </p>
         <div class="mt-7">
-          <p class="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-6 py-3 text-sm font-semibold text-[#1d1d1f]">
+          {/* The home page's download section (R3 of SPEC-NOOKBAR-2026-11-30-001). */}
+          <a
+            href={`/${locale}#download`}
+            class="inline-flex items-center gap-2 rounded-full bg-[#0071E3] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0062C4]"
+          >
             <span>{config.labels.ctaPrimaryButton}</span>
-            <span class="sr-only"> – {config.labels.comingSoonDetail}</span>
-          </p>
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </section>
